@@ -1,4 +1,5 @@
 const track = document.getElementById("image-track");
+const character = document.getElementById('character');
 
 window.onmousedown = e => {
 track.dataset.mouseDownAt = e.clientX;
@@ -22,6 +23,12 @@ if(track.dataset.mouseDownAt ==="0")return;
   nextPercentage = Math.min(nextPercentage, 15);
   
   track.dataset.percentage= nextPercentage;
+
+      if(nextPercentage < -60) {
+        character.classList.add('visible');
+      } else {
+        character.classList.remove('visible');
+      }
   
   track.animate({
     transform: `translate(${nextPercentage}%, -50%)`
