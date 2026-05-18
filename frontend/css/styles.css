@@ -107,7 +107,7 @@ body {
     font-weight: bold;
 }
 
-  #image-track > .image {
+  .card .image {
     width: 40vmin;
     height: 56vmin;
     object-fit: cover;
@@ -124,4 +124,28 @@ body {
     left: 50%;
     top: calc(50% + 10px);
    transform: translate(-50%, -50%);
+  }
+
+  .card{
+    position: relative;
+    flex-shrink: 0;
+    width: 40vmin;
+    height: 56vmin;
+    overflow: hidden;
+  }
+
+  .card-label{
+    position: absolute;
+    bottom: 0rem;
+    left: 0;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: rgba(10, 10, 10, 0.75);
+    color: #F5C518;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 0.2em;
+    text-align: center;
+    font-family: monospace;
+    border-top: 1px solid #F5C518;
   }

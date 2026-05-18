@@ -24,7 +24,7 @@ if(track.dataset.mouseDownAt ==="0")return;
   
   track.dataset.percentage= nextPercentage;
 
-      if(nextPercentage < -60) {
+      if(nextPercentage < -80) {
         character.classList.add('visible');
       } else {
         character.classList.remove('visible');
