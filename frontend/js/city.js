@@ -108,6 +108,7 @@ function makeCity(svg) {
     <path class="water" d="M-20 ${GROUND + 14}H1480V440H-20Z"/>
     <path d="M-20 ${GROUND}H1480V${GROUND + 15}H-20Z"/>
     <path class="line" d="M-20 ${GROUND + 5}H1480" stroke-dasharray="26 3"/>
+    <path class="line" d="M-20 ${GROUND - 125}H1480"/>
     <g class="shine" fill="${LAMP}">${Array.from({ length: 36 }, (_, i) =>
       `<path d="M${i * 41} ${GROUND + 21 + (i % 3) * 5}h${14 + (i % 4) * 5}l-4 3h-${10 + (i % 4) * 5}z"/><path d="M${i * 41 + 7} ${GROUND + 37 + (i % 2) * 6}h${8 + (i % 3) * 4}l-3 2h-${6 + (i % 3) * 4}z"/>`).join('')}</g>`;
 

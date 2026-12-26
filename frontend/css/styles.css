@@ -156,6 +156,50 @@ h1,h2,h3,p,ul {
   fill: #ffe27a;
 }
 
+/* The trolley rides on the canal wall. --unit is one unit of the city drawing, so
+   the car keeps its size next to the mills on every screen. */
+.line-of-rails {
+  --unit: max((100vw + 130px) / 1440, 42vh / 440);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--unit) * 55);
+  height: calc(var(--unit) * 140);
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.line-of-rails svg {
+  position: absolute;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 416 / 140;
+  overflow: visible;
+}
+
+#street-line {
+  --unit: max(100vw / 1440, 300px / 440);
+}
+
+.line-of-rails .trim {
+  fill: var(--sky);
+}
+
+.line-of-rails .glass {
+  fill: color-mix(in srgb, var(--sky) 45%, #fff);
+}
+
+.line-of-rails .glow,
+.line-of-rails .beam {
+  fill: #ffe27a;
+  opacity: var(--glow, 0);
+}
+
+.line-of-rails .beam {
+  opacity: calc(var(--glow, 0) * .45);
+}
+
 #geo {
   right: max(1vw, calc(50vw - 1000px));
   bottom: 0;
@@ -497,18 +541,35 @@ header {
   bottom: 0;
   background: var(--ink);
   color: #fff;
-  padding: 14px 12% 24px 9%;
+  padding: calc(var(--card)*.09) 12% calc(var(--card)*.085) 9%;
   font-size: calc(var(--card)*.182);
   clip-path: polygon(0 10%,100% 0,100% 100%,0 100%);
+}
+
+/* A torn strip of paper wipes onto the card you are on, and wipes off the last one.
+   It carries its own copy of the word, so the letters turn dark right at the tear. */
+.card .big::after {
+  content: attr(data-name);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  background: #fff;
+  color: var(--ink);
+  clip-path: polygon(-9% 17%, -8% 12%, -8% 9%, -4% 24%, -8% 42%, -3% 60%, -8% 77%, -6% 90%, -8% 88%, -9% 93%);
+  transition: clip-path .2s cubic-bezier(.5, 0, .8, .5);
+}
+
+.card.chosen .big::after {
+  clip-path: polygon(3% 15%, 38% 11.5%, 91% 6%, 95% 24%, 91% 42%, 96% 60%, 90% 77%, 92% 90%, 46% 88%, 4% 93%);
+  transition: clip-path .32s cubic-bezier(.15, .8, .25, 1) .04s;
 }
 
 .card:focus-visible {
   outline: none;
 }
 
-.card:focus-visible .big {
-  background: #fff;
-  color: var(--ink);
+.card:focus-visible .big,
+.card:focus-visible .big::after {
   text-decoration: underline;
   text-decoration-thickness: 4px;
 }
@@ -592,6 +653,24 @@ nav button:focus-visible {
   transform: translateX(-130%) skewX(-16deg);
 }
 
+/* two white slashes that shoot across and snap shut on the new screen */
+#cut b {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  top: 30%;
+  height: 17%;
+  background: linear-gradient(#fff 82%, var(--ink) 82%);
+  rotate: -14deg;
+  transform: scaleX(0);
+  clip-path: polygon(0 12%, 46% 0, 100% 18%, 100% 84%, 58% 100%, 0 90%);
+}
+
+#cut b + b {
+  top: 60%;
+  height: 7%;
+}
+
 /* wind, and the sound words it carries */
 #wind {
   position: fixed;
@@ -672,13 +751,18 @@ nav button:focus-visible {
 }
 
 /* the city runs along the bottom of every section */
+#end {
+  position: relative;
+  margin-top: auto;
+  overflow: hidden;
+}
+
 #sheet #street {
   position: relative;
   display: block;
   left: 0;
   width: 100%;
   height: max(300px, 30.6vw);
-  margin-top: auto;
 }
 
 #sheet .in {
@@ -1292,7 +1376,8 @@ nav button:active svg,
 
 @media (prefers-reduced-motion: reduce) {
   .demo li,
-  .card > div {
-    transition: none;
+  .card > div,
+  .card .big::after {
+    transition: none !important;
   }
 }

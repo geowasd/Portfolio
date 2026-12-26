@@ -67,6 +67,8 @@
   </svg>
   <svg id="near" class="city" viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 
+  <div id="line" class="line-of-rails" aria-hidden="true"></div>
+
   <svg id="geo" viewBox="-14 -16 156 330" aria-hidden="true">
     <path d="M-14 296H142V314H-14Z"/><path d="M-14 300H142" stroke="#fff" stroke-width="1.5" stroke-dasharray="22 4"/>
     <g id="figure">
@@ -117,9 +119,12 @@
     <h2 class="big" id="st" tabindex="-1"></h2>
     <div id="body-in"></div>
   </div>
-  <svg id="street" class="city" viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div id="end" aria-hidden="true">
+    <svg id="street" class="city" viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax slice"></svg>
+    <div id="street-line" class="line-of-rails"></div>
+  </div>
 </section>
-<div id="cut" aria-hidden="true"><i style="background:#0a0608"></i><i style="background:#fff"></i><i style="background:var(--sky)"></i></div>
+<div id="cut" aria-hidden="true"><i style="background:#0a0608"></i><i style="background:#fff"></i><i style="background:var(--sky)"></i><b></b><b></b></div>
 
 <script src="js/content.js"></script>
 <script src="js/city.js"></script>
@@ -127,6 +132,7 @@
 <script src="js/sound.js"></script>
 <script src="js/pictures.js"></script>
 <script src="js/fight.js"></script>
+<script src="js/trolley.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

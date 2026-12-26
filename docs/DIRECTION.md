@@ -30,6 +30,9 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 ## Motion and sound
 - Swiping blows wind with one big sound word. Opening a card says Fwip. The Notes API desk may shout too, because a fight needs a Bonk.
 - Every picture plays one short animation when you reach it, then holds still on the exact drawing. Nothing loops.
+- The city is alive without being touched: a Lowell trolley crosses about every 15 seconds, also in the street under a section. Its lights come on in the evening, and it ruffles the character as it passes.
+- The card you are on has a torn white strip wiped onto its name. Only one card has it.
+- Opening a section: three bands sweep, then two white slashes shoot across and snap shut.
 - A movement is one curve from start to finish. It winds up, overshoots a little and settles, and parts go one after another, never all at once.
 - Hide a change behind an effect: the notes are sorted while the fight cloud covers them.
 - With reduced motion, things change without moving.

@@ -2,7 +2,8 @@
 // `progress` (0 = first card, morning; 4 = last card, midnight), and draw()
 // works out the colour, clock, sun and city from it.
 // STOPS comes from content.js, makeCity from city.js, gust and shout from wind.js,
-// Sound from sound.js, play and watchPictures from pictures.js, brawl and swat from fight.js.
+// Sound from sound.js, play and watchPictures from pictures.js, brawl and swat from fight.js,
+// makeLine from trolley.js.
 
 const $ = id => document.getElementById(id);
 const track = $('track');
@@ -43,7 +44,7 @@ track.innerHTML = STOPS.map((stop, i) => `
   <button class="card" data-i="${i}" aria-label="Open ${stop.name}" style="--tone: ${rgb(stop.sky)}">
     <div>
       <svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stop.art}</svg>
-      <span class="big">${stop.name}</span>
+      <span class="big" data-name="${stop.name}">${stop.name}</span>
     </div>
   </button>`).join('');
 
@@ -119,6 +120,7 @@ function draw() {
   // Windows come on one by one. Birds leave, stars arrive.
   const evening = (progress - 0.8) / 3.2;
   lightCity(evening);
+  $('home').style.setProperty('--glow', clamp(evening * 3, 0, 1));
   $('stars').style.opacity = clamp((progress - 2.4) / 1.2, 0, 1);
   $('birds').style.opacity = clamp(2.2 - progress, 0, 1);
   $('clouds').style.opacity = mix(0.75, 0.2, day);
@@ -154,6 +156,7 @@ function draw() {
     current = nearest;
     $('part').textContent = STOPS[current].part;
     stopButtons.forEach((button, k) => button.setAttribute('aria-current', k === current));
+    cards.forEach((card, k) => card.classList.toggle('chosen', k === current));
   }
 }
 
@@ -175,6 +178,10 @@ const body = { angle: 0, speed: 0, last: null, push: 0, running: false, time: 0 
 function lean(progress) {
   body.push += (progress - (body.last ?? progress)) * -28;
   body.last = progress;
+  startSwing();
+}
+
+function startSwing() {
   if (body.running || reducedMotion.matches || Math.abs(body.push) < 0.01) return;
   body.running = true;
   body.time = performance.now();
@@ -199,6 +206,38 @@ function swing(now) {
   body.running = moving;
   if (moving) requestAnimationFrame(swing);
 }
+
+/* ---------- The trolley ---------- */
+
+const rideHome = makeLine($('line'));
+const rideStreet = makeLine($('street-line'));
+let streetInView = false;
+
+function sendTrolley() {
+  if (reducedMotion.matches || document.hidden) return;
+  if (!sheet.hidden) {
+    if (streetInView) rideStreet();
+    return;
+  }
+  // Its wind ruffles the character as it goes by
+  const { left, width } = $('geo').getBoundingClientRect();
+  rideHome({ at: left + width / 2, passing: direction => {
+    if (sheet.hidden && current > 0) {
+      body.push += direction * 24;
+      startSwing();
+    }
+  } });
+}
+setTimeout(function next() {
+  sendTrolley();
+  setTimeout(next, 12000 + Math.random() * 5000);
+}, 2600);
+
+// In a section it comes by when you reach the street
+new IntersectionObserver(([entry]) => {
+  streetInView = entry.isIntersecting;
+  if (streetInView) setTimeout(sendTrolley, 700);
+}, { root: sheet, threshold: 0.4 }).observe($('end'));
 
 /* ---------- Moving between cards ---------- */
 
@@ -338,6 +377,7 @@ function showFromAddress() {
     const route = document.querySelector('.route');
     if (route) setUpRoute(route);
     lightStreet(index === LAST ? 1 : (index - 0.4) / 3.2);
+    $('end').style.setProperty('--glow', clamp(index - 1, 0, 1));
     slideIn();
     watchPictures(sheet);
     $('home').inert = true;
@@ -469,7 +509,8 @@ function slideIn() {
   ));
 }
 
-// Three slanted bands sweep across, and the screen changes behind them
+// Three slanted bands sweep across, and the screen changes behind them. Two white
+// slashes shoot over the bands and snap shut once the new screen is there.
 function cutTo(change) {
   if (reducedMotion.matches) return change();
   $('cut').querySelectorAll('i').forEach((band, i) => band.animate([
@@ -478,6 +519,12 @@ function cutTo(change) {
     { transform: 'translateX(0) skewX(-16deg)', offset: 0.55 },
     { transform: 'translateX(130%) skewX(-16deg)' },
   ], { duration: 620, delay: i * 70, easing: 'cubic-bezier(.6, 0, .3, 1)' }));
+  $('cut').querySelectorAll('b').forEach((slash, i) => slash.animate([
+    { transform: 'scaleX(0)', transformOrigin: '0 50%', easing: 'cubic-bezier(.1, .8, .3, 1)' },
+    { transform: 'scaleX(1)', transformOrigin: '0 50%', offset: 0.36 },
+    { transform: 'scaleX(1)', transformOrigin: '50% 50%', offset: 0.5, easing: 'cubic-bezier(.7, 0, .9, .5)' },
+    { transform: 'scaleX(1) scaleY(0)', transformOrigin: '50% 50%' },
+  ], { duration: 560, delay: 190 + i * 70 }));
   shout(location.hash === '#city' || !location.hash ? 'Swish!' : 'Fwip!');
   setTimeout(change, 345);
 }
