@@ -350,7 +350,7 @@ nav button:focus-visible {
 .grid {
   display: grid;
   gap: 22px;
-  grid-template-columns: repeat(auto-fit,minmax(min(100%,330px),1fr));
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,400px),1fr));
 }
 
 .slab {
@@ -405,9 +405,7 @@ nav button:focus-visible {
   padding: 10px 0;
 }
 
-.todo {
-  border: 3px dashed currentColor;
-  padding: 14px 16px;
+.slab .when {
   font-weight: 700;
 }
 

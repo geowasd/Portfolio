@@ -6,8 +6,6 @@
 //   sky      page colour as [red, green, blue]
 //   art      the drawing on the card (class "tone" takes the sky colour)
 //   body     what shows when the card is opened
-//
-// Boxes with class "todo" are placeholders. Replace them before going live.
 
 // Sample notes for the Notes API demo, in the messy order they start in.
 const DEMO_NOTES = [
@@ -50,6 +48,26 @@ const STOPS = [
         <a href="https://github.com/geowasd/notes-api">See the code on GitHub</a>
       </article>
       <article class="slab dark">
+        <h3 class="big">Livlis</h3>
+        <p>Helps Whatnot sellers know who is buying while a stream is still live.</p>
+        <h4>The live view</h4>
+        <p>The Claude API turns activity into buyer profiles, brand affinity scores and purchase predictions.</p>
+        <h4>The backend</h4>
+        <p>FastAPI and PostgreSQL, with TimescaleDB for data over time and Redis for live sessions.</p>
+        <h4>The seller tools</h4>
+        <p>Sellers set their own VIP threshold, and AI parsing reads orders from a CSV.</p>
+        <p class="tags">FastAPI, PostgreSQL, TimescaleDB, Redis, Next.js, Claude API</p>
+      </article>
+      <article class="slab">
+        <h3 class="big">Customer health pipeline</h3>
+        <p>Shows which customers are about to leave, from data that usually sits in three different places.</p>
+        <h4>The pipeline</h4>
+        <p>pandas cleans simulated sales, support and finance data and joins it into one view of each customer.</p>
+        <h4>The score</h4>
+        <p>A weighted model looks at failed payments, open tickets and account status, and a Plotly dashboard shows who is at risk.</p>
+        <p class="tags">Python, pandas, Plotly</p>
+      </article>
+      <article class="slab dark">
         <h3 class="big">This site</h3>
         <p>A portfolio that plays like a game menu. Drag the cards and a day passes over the city.</p>
         <ul>
@@ -57,10 +75,6 @@ const STOPS = [
           <li>Served with Node and Express</li>
         </ul>
         <a href="https://github.com/geowasd/portfolio">See the code on GitHub</a>
-      </article>
-      <article class="slab">
-        <h3 class="big">Next one</h3>
-        <p class="todo">Room for a third project. Which one should go here?</p>
       </article>
     `
   },
@@ -80,12 +94,40 @@ const STOPS = [
     `,
     body: `
       <article class="slab">
-        <h3 class="big">UMass Lowell</h3>
-        <p class="todo">Your degree, major and graduation date go here.</p>
+        <h3 class="big">Esports Center</h3>
+        <p class="when">Support Staff at UMass Lowell<br>September 2025 to now</p>
+        <ul>
+          <li>Keep 51 gaming PCs running and fix hardware and network problems</li>
+          <li>Host weekly events and support tournaments and team practices</li>
+        </ul>
       </article>
       <article class="slab dark">
-        <h3 class="big">Work</h3>
-        <p class="todo">Jobs, internships or campus roles go here, newest first.</p>
+        <h3 class="big">HP Hood</h3>
+        <p class="when">IT Technician Intern in Lynnfield, MA<br>June to December 2024</p>
+        <ul>
+          <li>Led a device data migration for more than 50 people and cut each transfer from about 20 minutes to 5</li>
+          <li>Wrote C# scripts and SQL queries for quarterly compliance audits</li>
+          <li>Resolved 40 to 80 tickets a day while meeting response targets</li>
+        </ul>
+      </article>
+      <article class="slab">
+        <h3 class="big">Axcelis</h3>
+        <p class="when">IT Support Intern in Danvers, MA<br>June to September 2023</p>
+        <ul>
+          <li>Managed Active Directory accounts for more than 50 people</li>
+          <li>Redesigned ticket approvals so they needed fewer manual follow-ups</li>
+        </ul>
+      </article>
+      <article class="slab dark">
+        <h3 class="big">UMass Lowell</h3>
+        <p class="when">BS in Computer Science, Data Science concentration<br>Graduating December 2027</p>
+        <ul>
+          <li>Object-Oriented Programming in C++</li>
+          <li>Data and Algorithms</li>
+          <li>Computer Architecture</li>
+          <li>Organization of Programming Languages</li>
+          <li>Artificial Intelligence</li>
+        </ul>
       </article>
     `
   },
@@ -114,12 +156,13 @@ const STOPS = [
     body: `
       <article class="slab">
         <h3 class="big">Hi, I'm Geovanni</h3>
-        <p>I'm a software developer at UMass Lowell. I build APIs in Python and interfaces that feel like games.</p>
-        <p class="todo">Two or three lines in your own words go here.</p>
+        <p>I study computer science at UMass Lowell, with a concentration in data science. I build APIs, data tools and interfaces that feel like games.</p>
+        <p>I started out in IT support, fixing whatever broke for whoever needed it. That's still how I think about software: it should make someone's day easier.</p>
       </article>
       <article class="slab dark">
-        <h3 class="big">Off the clock</h3>
-        <p class="todo">What you play, watch and make when you're not coding.</p>
+        <h3 class="big">ACM chapter</h3>
+        <p class="when">Vice President, UMass Lowell<br>2025 to now</p>
+        <p>I help lead a chapter of more than 20 members. We run monthly workshops and the occasional hackathon, where students learn by building.</p>
       </article>
     `
   },
@@ -139,27 +182,43 @@ const STOPS = [
     `,
     body: `
       <article class="slab">
-        <h3 class="big">Python</h3>
-        <p>Used in Notes API.</p>
+        <h3 class="big">Languages</h3>
         <ul>
-          <li>FastAPI</li>
-          <li>SQLAlchemy and SQLite</li>
-          <li>JWT and bcrypt</li>
-          <li>Google Gemini API</li>
+          <li>Python</li>
+          <li>C++</li>
+          <li>C#</li>
+          <li>SQL</li>
+          <li>JavaScript</li>
         </ul>
       </article>
       <article class="slab dark">
-        <h3 class="big">JavaScript</h3>
-        <p>Used in this site.</p>
+        <h3 class="big">Frameworks</h3>
         <ul>
-          <li>Node and Express</li>
-          <li>HTML and CSS</li>
-          <li>Web animation</li>
+          <li>FastAPI and SQLAlchemy</li>
+          <li>Node.js</li>
+          <li>React and Redux</li>
+          <li>pandas and NumPy</li>
+          <li>scikit-learn</li>
         </ul>
       </article>
       <article class="slab">
-        <h3 class="big">More</h3>
-        <p class="todo">Other languages, tools and coursework go here.</p>
+        <h3 class="big">Tools and data</h3>
+        <ul>
+          <li>Git and GitHub</li>
+          <li>Linux</li>
+          <li>PostgreSQL</li>
+          <li>MongoDB</li>
+          <li>Redis</li>
+        </ul>
+      </article>
+      <article class="slab dark">
+        <h3 class="big">AI</h3>
+        <ul>
+          <li>Claude API</li>
+          <li>Google Gemini API</li>
+          <li>Building LLMs into apps</li>
+          <li>MCP</li>
+        </ul>
       </article>
     `
   },
@@ -177,13 +236,14 @@ const STOPS = [
     `,
     body: `
       <article class="slab">
-        <h3 class="big">GitHub</h3>
-        <p>Code for everything on this site.</p>
-        <a href="https://github.com/geowasd">github.com/geowasd</a>
+        <h3 class="big">LinkedIn</h3>
+        <p>The best place to reach me about work.</p>
+        <a href="https://www.linkedin.com/in/geoa">linkedin.com/in/geoa</a>
       </article>
       <article class="slab dark">
-        <h3 class="big">Say hello</h3>
-        <p class="todo">Email, LinkedIn and resume links go here.</p>
+        <h3 class="big">GitHub</h3>
+        <p>Code for my projects, including this site.</p>
+        <a href="https://github.com/geowasd">github.com/geowasd</a>
       </article>
     `
   }
