@@ -1,7 +1,8 @@
 // The page is one day over the city. Scrolling the cards gives a single number,
 // `progress` (0 = first card, morning; 4 = last card, midnight), and draw()
-// works out the colour, clock, sun and windows from it.
-// STOPS comes from content.js.
+// works out the colour, clock, sun and city from it.
+// STOPS comes from content.js, makeCity from city.js, gust and shout from wind.js,
+// Sound from sound.js.
 
 const $ = id => document.getElementById(id);
 const track = $('track');
@@ -10,7 +11,6 @@ const sheet = $('sheet');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const LAST = STOPS.length - 1;
-const INK = '#0a0608';
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const mix = (from, to, t) => from + (to - from) * t;
@@ -18,10 +18,31 @@ const rgb = channels => `rgb(${channels.map(Math.round).join(', ')})`;
 
 /* ---------- Build the page from STOPS ---------- */
 
+// Letters cut from different papers. Screen readers get the plain word.
+function cutOut(element, text) {
+  const tilt = [-5, 4, -2, 6, -4, 3];
+  const plain = document.createElement('span');
+  plain.className = 'read-only';
+  plain.textContent = text;
+  const letters = document.createElement('span');
+  letters.className = 'cut-out';
+  letters.setAttribute('aria-hidden', 'true');
+  letters.append(...[...text].map((letter, i) => {
+    const piece = document.createElement('i');
+    piece.dataset.letter = letter;
+    piece.className = ['white', 'ink', 'white', 'sky', 'ink'][i % 5];
+    piece.style.setProperty('--turn', `${tilt[i % 6]}deg`);
+    piece.style.setProperty('--size', [1.12, 0.96, 1.04, 1, 1.08, 0.94, 1.02][i % 7]);
+    return piece;
+  }));
+  element.replaceChildren(plain, letters);
+}
+cutOut($('surname'), 'Arias');
+
 track.innerHTML = STOPS.map((stop, i) => `
   <button class="card" data-i="${i}" aria-label="Open ${stop.name}" style="--tone: ${rgb(stop.sky)}">
     <div>
-      <svg viewBox="0 0 200 180" aria-hidden="true">${stop.art}</svg>
+      <svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stop.art}</svg>
       <span class="big">${stop.name}</span>
     </div>
   </button>`).join('');
@@ -36,45 +57,18 @@ nav.innerHTML = `
 const cards = [...track.children];
 const stopButtons = [...nav.querySelectorAll('.stop')];
 
-// Mill buildings: x, y, width, height, rows of windows
-const MILLS = [
-  [0, 120, 300, 140, 5],
-  [320, 150, 250, 110, 4],
-  [640, 105, 330, 155, 5],
-  [1000, 140, 220, 120, 4],
-  [1240, 95, 200, 165, 6],
-];
+// Clock face: a long mark every hour, a short one every minute
+$('ticks').innerHTML = Array.from({ length: 60 }, (_, i) => i % 5
+  ? `<path d="M0-88V-84" transform="rotate(${i * 6})" stroke-width="1.5"/>`
+  : `<path d="M0-88V-${i % 15 ? 76 : 68}" transform="rotate(${i * 6})" stroke-width="5"/>`).join('');
 
-function buildCity() {
-  const walls = MILLS.map(([x, y, w, h]) => `<path d="M${x} ${y}h${w}v${h}h-${w}z"/>`).join('');
-  const ground = 'M0 222H1440V260H0Z';
-  const clockTower = 'M462 260V74H454V64H468L491 26L494 4L497 26L520 64H534V74H526V260Z';
-  const smokestack = 'M1100 150L1105 20H1099V10H1131V20H1125L1130 150Z';
-  const sawtoothRoof = 'M700 105L730 86L760 105L790 86L820 105L850 86L880 105Z';
+$('stars').innerHTML = Array.from({ length: 34 }, (_, i) => {
+  const x = (i * 397) % 1440, y = 20 + (i * 211) % 420, r = 4 + (i * 7) % 9;
+  return `<path fill="#fff" d="M${x} ${y - r}L${x + r / 4} ${y - r / 4}L${x + r} ${y}L${x + r / 4} ${y + r / 4}L${x} ${y + r}L${x - r / 4} ${y + r / 4}L${x - r} ${y}L${x - r / 4} ${y - r / 4}Z"/>`;
+}).join('');
 
-  let windows = '';
-  for (const [x, y, w, , rows] of MILLS) {
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < Math.floor(w / 30); col++) {
-        windows += `<path class="window" d="M${x + 12 + col * 30} ${y + 29 + row * 24}v-9q4.5-6 9 0v9z" fill="#ffe27a"/>`;
-      }
-    }
-  }
-
-  $('city').innerHTML = `
-    <g fill="${INK}">${walls}<path d="${ground}${clockTower}${smokestack}${sawtoothRoof}"/></g>
-    <circle cx="494" cy="98" r="19" fill="#fff"/>
-    <path d="M494 85V98L503 103" fill="none" stroke="${INK}" stroke-width="3.5"/>
-    ${windows}`;
-}
-buildCity();
-
-// Give each window a fixed "random" moment (0 to 1) to switch on
-const windows = [...document.querySelectorAll('.window')]
-  .map((element, i) => ({ element, turnsOnAt: ((i * 37) % 101) / 101 }));
-
-$('ticks').innerHTML = Array.from({ length: 12 }, (_, i) =>
-  `<path d="M0-90V-${i % 3 ? 80 : 70}" transform="rotate(${i * 30})"/>`).join('');
+const lightCity = makeCity($('near'));
+const lightStreet = makeCity($('street'));
 
 /* ---------- Draw the time of day ---------- */
 
@@ -106,18 +100,31 @@ function draw() {
   $('hhmm').textContent = `${(hour + 11) % 12 + 1}:${String(minutes % 60).padStart(2, '0')}`;
   $('hour').setAttribute('transform', `rotate(${minutes / 2})`);
   $('min').setAttribute('transform', `rotate(${minutes * 6})`);
+  // The clock tower tells the same time
+  document.querySelectorAll('.tower-hour').forEach(hand => hand.setAttribute('transform', `rotate(${minutes / 2} 513 112)`));
+  document.querySelectorAll('.tower-minute').forEach(hand => hand.setAttribute('transform', `rotate(${minutes * 6} 513 112)`));
 
   // Sun crosses the sky, then a shadow turns it into a moon
   const day = progress / LAST;
+  Sound.setDay(day);
   const size = $('disc').clientWidth;
   const x = mix(-0.22 * size, innerWidth - 0.8 * size, day);
   const y = innerHeight * (0.3 - 0.2 * Math.sin(day * Math.PI * 0.8));
   $('disc').style.transform = `translate(${x}px, ${y}px)`;
   $('shade').setAttribute('cx', mix(230, 62, Math.max(0, progress - 2.4) / 1.6));
 
-  // Windows light up through the evening
-  const evening = (progress - 0.9) / 3.6;
-  for (const { element, turnsOnAt } of windows) element.style.opacity = turnsOnAt < evening ? 1 : 0;
+  // Windows come on one by one. Birds leave, stars arrive.
+  const evening = (progress - 0.8) / 3.2;
+  lightCity(evening);
+  $('stars').style.opacity = clamp((progress - 2.4) / 1.2, 0, 1);
+  $('birds').style.opacity = clamp(2.2 - progress, 0, 1);
+  $('clouds').style.opacity = mix(0.75, 0.2, day);
+
+  // Closer layers slide further, which gives the city its depth
+  $('clouds').style.transform = `translateX(${progress * 14}px)`;
+  $('far').style.transform = `translateX(${progress * -5}px)`;
+  $('mid').style.transform = `translateX(${progress * -13}px)`;
+  $('near').style.transform = `translateX(${progress * -26}px)`;
 
   // Cards tilt and shrink away from the middle
   cards.forEach((card, k) => {
@@ -128,6 +135,9 @@ function draw() {
 
   const nearest = Math.round(progress);
   if (nearest !== current) {
+    if (current >= 0 && sheet.hidden) Sound.play('wind', Math.sign(nearest - current));
+    const blows = current >= 0 && sheet.hidden && !reducedMotion.matches;
+    if (blows) gust(Math.sign(nearest - current), STOPS[nearest].wind);
     current = nearest;
     $('part').textContent = STOPS[current].part;
     stopButtons.forEach((button, k) => button.setAttribute('aria-current', k === current));
@@ -195,6 +205,17 @@ function endDrag() {
 addEventListener('pointerup', endDrag);
 addEventListener('pointercancel', endDrag);
 
+/* ---------- Sound ---------- */
+
+const soundButtons = document.querySelectorAll('.sound-button');
+soundButtons.forEach(button => button.addEventListener('click', () => {
+  const on = Sound.toggle();
+  soundButtons.forEach(each => {
+    each.classList.toggle('playing', on);
+    each.querySelector('span').textContent = on ? 'Stop music' : 'Play music';
+  });
+}));
+
 /* ---------- Opening a section ---------- */
 
 // The address decides what is open (#projects), so links and the back button work.
@@ -217,12 +238,16 @@ function showFromAddress() {
   if (index >= 0) {
     goTo(index, true);
     draw();
-    $('st').textContent = STOPS[index].name;
+    cutOut($('st'), STOPS[index].name);
     $('body-in').innerHTML = STOPS[index].body;
+    const portrait = document.querySelector('.portrait');
+    if (portrait) portrait.innerHTML = `<svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${STOPS[index].art}</svg>`;
     hideHint();
     if ($('demo-run')) setUpDemo();
     sheet.hidden = false;
     sheet.scrollTop = 0;
+    lightStreet(index === LAST ? 1 : (index - 0.4) / 3.2);
+    slideIn();
     $('home').inert = true;
     $('st').focus({ preventScroll: true });
   } else if (!sheet.hidden) {
@@ -242,8 +267,10 @@ function setUpDemo() {
     const [, hour, minute, half] = note.time.match(/(\d+):(\d+) (AM|PM)/);
     return (hour % 12 + (half === 'PM' ? 12 : 0)) * 60 + Number(minute);
   };
-  const items = DEMO_NOTES.map(note => {
+  const items = DEMO_NOTES.map((note, i) => {
     const item = document.createElement('li');
+    item.style.setProperty('--lean', `${[-3, 2, -1.5, 3, -2][i % 5]}deg`);
+    item.style.setProperty('--slip', `${[0, 26, 8, 30, 4][i % 5]}px`);
     const time = document.createElement('b');
     time.textContent = note.time;
     item.append(time, note.text);
@@ -253,6 +280,7 @@ function setUpDemo() {
 
   button.addEventListener('click', () => {
     planned = !planned;
+    Sound.play('paper');
     const before = items.map(({ item }) => item.offsetTop);
     const order = planned ? [...items].sort((a, b) => a.minutes - b.minutes) : items;
 
@@ -262,26 +290,43 @@ function setUpDemo() {
 
     if (reducedMotion.matches) return;
     items.forEach(({ item }, i) => item.animate(
-      [{ transform: `translateY(${before[i] - item.offsetTop}px)` }, { transform: 'none' }],
+      [{ transform: `translateY(${before[i] - item.offsetTop}px)` }, {}],
       { duration: 450, delay: i * 40, fill: 'backwards', easing: 'cubic-bezier(.3, 1.3, .5, 1)' },
     ));
   });
 }
 
+// Pieces of a section slide in from alternating sides
+function slideIn() {
+  if (reducedMotion.matches) return;
+  document.querySelectorAll('#st i').forEach((letter, i) => letter.animate(
+    [{ transform: `translateY(${i % 2 ? 80 : -80}px) rotate(${i % 2 ? 40 : -40}deg)`, opacity: 0 }, {}],
+    { duration: 380, delay: 200 + i * 35, fill: 'backwards', easing: 'cubic-bezier(.2, 1.5, .4, 1)' },
+  ));
+  document.querySelectorAll('#body-in .in-turn').forEach((piece, i) => piece.animate(
+    [{ transform: `translateX(${i % 2 ? 60 : -60}px) rotate(${i % 2 ? 2 : -2}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 420, delay: 180 + Math.min(i, 6) * 70, fill: 'backwards', easing: 'cubic-bezier(.2, .9, .3, 1)' },
+  ));
+}
+
 // Three slanted bands sweep across, and the screen changes behind them
 function cutTo(change) {
   if (reducedMotion.matches) return change();
-  [...$('cut').children].forEach((band, i) => band.animate([
+  $('cut').querySelectorAll('i').forEach((band, i) => band.animate([
     { transform: 'translateX(-130%) skewX(-16deg)' },
     { transform: 'translateX(0) skewX(-16deg)', offset: 0.45 },
     { transform: 'translateX(0) skewX(-16deg)', offset: 0.55 },
     { transform: 'translateX(130%) skewX(-16deg)' },
   ], { duration: 620, delay: i * 70, easing: 'cubic-bezier(.6, 0, .3, 1)' }));
+  shout(location.hash === '#city' || !location.hash ? 'Swish!' : 'Fwip!');
   setTimeout(change, 345);
 }
 
 $('back').addEventListener('click', closeSection);
-addEventListener('hashchange', () => cutTo(showFromAddress));
+addEventListener('hashchange', () => {
+  Sound.play('card');
+  cutTo(showFromAddress);
+});
 
 addEventListener('keydown', event => {
   if (!sheet.hidden) {
