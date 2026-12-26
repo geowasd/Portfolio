@@ -29,7 +29,7 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 
 ## Motion and sound
 - Swiping blows wind with one big sound word. Tapping a card says Yoink. The Notes API desk may shout too, because a fight needs a Bonk.
-- Cards hold still until you tap one. Then the character leaps up, grabs it and pulls it right at you, until the picture fills the screen and becomes the page. On About and Contact, which show the card's picture, he pulls the page up instead and the card drops into its place and plays. It takes under a second. Links and the back button use the bands instead.
+- Cards hold still until you tap one. Then the character leaps up, grabs it and pulls it right at you. The picture tears off on the way, the real page is already in the card's frame, and the card grows until it is the page. No cut and no fade. On About and Contact, which show the card's picture, he pulls the page up instead and the card drops into its place and plays. It takes under a second. Links and the back button use the bands instead.
 - Pictures inside a section play one short animation when you reach them, then hold still on the exact drawing. Nothing loops.
 - The city is alive without being touched: a Lowell trolley crosses about every 15 seconds, also in the street under a section. Its lights come on in the evening, and it ruffles the character as it passes.
 - The card you are on has a torn white strip wiped onto its name. Only one card has it.

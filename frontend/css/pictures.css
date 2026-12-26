@@ -100,8 +100,20 @@
   will-change: transform;
 }
 
+#grab-frame {
+  position: fixed;
+  z-index: 4;
+  left: 0;
+  top: 0;
+}
+
 #grab .held {
   transform-origin: 50% 50%;
+}
+
+/* the torn picture has no frame of its own: the page under it does */
+#grab .tearing::before {
+  display: none;
 }
 
 #grab .he svg {

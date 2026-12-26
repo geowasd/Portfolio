@@ -371,7 +371,7 @@ function showFromAddress(grabbed = false) {
     if (route) setUpRoute(route);
     lightStreet(index === LAST ? 1 : (index - 0.4) / 3.2);
     $('end').style.setProperty('--glow', clamp(index - 1, 0, 1));
-    slideIn(grabbed);
+    if (!grabbed || portrait) slideIn(grabbed); // inside a card the page is already in place
     watchPictures(sheet, grabbed && portrait);
     $('home').inert = true;
     $('st').focus({ preventScroll: true });
@@ -487,7 +487,7 @@ function setUpRoute(route) {
 // Pieces of a section slide in from alternating sides
 function slideIn(grabbed) {
   if (reducedMotion.matches) return;
-  const wait = grabbed ? PULL + (document.querySelector('.portrait') ? 30 : 110) : 0; // the page is still on its way up
+  const wait = grabbed ? PULL + 30 : 0; // the page is still on its way up
   document.querySelectorAll('#st i').forEach((letter, i) => letter.animate(
     [{ transform: `translateY(${i % 2 ? 80 : -80}px) rotate(${i % 2 ? 40 : -40}deg)`, opacity: 0 }, {}],
     { duration: 380, delay: wait + 200 + i * 35, fill: 'backwards', easing: 'cubic-bezier(.2, 1.5, .4, 1)' },
