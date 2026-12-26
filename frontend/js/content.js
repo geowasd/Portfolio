@@ -68,7 +68,7 @@ const STOPS = [
           <dl class="facts in-turn">
             <div><dt>Studying</dt><dd class="big">CS and data science</dd></div>
             <div><dt>Graduating</dt><dd class="big">December 2027</dd></div>
-            <div><dt>Open to</dt><dd class="big">New grad roles, 2028</dd></div>
+            <div><dt>Open to</dt><dd class="big">Internships in 2027, new grad roles in 2028</dd></div>
           </dl>
           <div class="slab dark in-turn">
             <h3 class="big">Vice President, ACM</h3>
@@ -251,7 +251,8 @@ const STOPS = [
         <li class="stop-row in-turn ahead">
           <p class="year big">2027</p>
           <div class="slab">
-            <h3 class="big">Graduation</h3>
+            <h3 class="big">Internship, then graduation</h3>
+            <p>I'm looking for an internship in 2027, before I graduate in December.</p>
             <p class="when">BS in Computer Science, Data Science concentration, UMass Lowell, December</p>
             <ul>
               <li>Data and Algorithms</li>
@@ -345,7 +346,7 @@ const STOPS = [
         <div class="portrait in-turn"><!-- The Contact card's drawing goes here --></div>
         <div class="chat">
           <p class="bubble in-turn">Hey Geovanni, are you looking for work?</p>
-          <p class="bubble mine in-turn">Yes! I'm open to new grad roles in software and data starting in 2028.</p>
+          <p class="bubble mine in-turn">Yes! I'm looking for software and data internships in 2027, and new grad roles starting in 2028.</p>
           <p class="bubble in-turn">Where can I reach you?</p>
           <a class="bubble mine link in-turn" href="mailto:ariasg1214@gmail.com"><b class="big">Email</b>ariasg1214@gmail.com</a>
           <a class="bubble mine link in-turn" href="https://www.linkedin.com/in/geoa"><b class="big">LinkedIn</b>linkedin.com/in/geoa</a>

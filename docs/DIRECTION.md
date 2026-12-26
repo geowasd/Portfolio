@@ -52,7 +52,7 @@ Big round curly hair, squarish glasses, mustache and beard, hoodie. Seen from be
 
 ## Always keep
 - Cards in order: About, Projects, Experience, Skills, Contact.
-- Experience in time order, ending at a new grad role in 2028.
+- Experience in time order, ending at a new grad role in 2028. geo is also looking for internships in 2027, so say both.
 - The Woooosh and wind as they are. geo likes them.
 - Card drawings that are clear at a glance: portrait, laptop, bus with a driver, toolbox, phone.
 - Only facts that are true in the code or the resume.

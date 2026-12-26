@@ -445,6 +445,7 @@ header {
   padding: 2px 10px;
   background: #fff;
   color: var(--ink);
+  white-space: nowrap;
   transform: skewX(-10deg);
 }
 
@@ -1368,9 +1369,22 @@ nav button:active svg,
     display: none;
   }
 
+}
+
+@media (max-height: 560px) and (min-width: 560px) {
   #home .sound-button {
     top: 14px;
     right: 116px;
+  }
+
+  #open br {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  #home .sound-button {
+    top: 146px;
   }
 }
 
