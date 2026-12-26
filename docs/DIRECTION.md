@@ -50,7 +50,8 @@ Big round curly hair, squarish glasses, mustache and beard, hoodie. Seen from be
 - Plain stretched boxes.
 - Windows lighting up in columns or rows. They come on at random.
 - The photo the character was drawn from.
-- A phone number or GPA.
+- A phone number, also not in the résumé PDF.
+- A GPA in the site's own text. It's on the résumé, and that's enough.
 
 ## Always keep
 - Cards in order: About, Projects, Experience, Skills, Contact.

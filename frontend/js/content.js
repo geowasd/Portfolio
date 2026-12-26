@@ -64,6 +64,7 @@ const STOPS = [
             <p>I study computer science at UMass Lowell, with a concentration in data science.</p>
             <p>I build APIs for everyday use. I keep them easy to pick up, so people can use them as they are or build them into something of their own. I want the wider community to get something out of them too.</p>
             <p>I started out in IT support, fixing whatever broke for whoever needed it. That's still how I think about software: it should make someone's day easier.</p>
+            <a href="resume/Geovanni-Arias-Resume.pdf" target="_blank">Open my résumé</a>
           </div>
           <dl class="facts in-turn">
             <div><dt>Studying</dt><dd class="big">CS and data science</dd></div>
@@ -72,7 +73,7 @@ const STOPS = [
           </dl>
           <div class="slab dark in-turn">
             <h3 class="big">Vice President, ACM</h3>
-            <p>I help lead UMass Lowell's chapter of more than 20 members. We run monthly workshops and the occasional hackathon, where students learn by building.</p>
+            <p>I help lead UMass Lowell's chapter of more than 20 members. We run AI-focused hackathons, where members build solutions to real problems.</p>
           </div>
         </div>
       </div>
@@ -221,6 +222,7 @@ const STOPS = [
             <p class="when">IT Support Intern in Danvers, MA, June to September</p>
             <ul>
               <li>Managed Active Directory accounts for more than 50 people</li>
+              <li>Set up new computers across several teams, so new hires could start on time</li>
               <li>Redesigned ticket approvals so they needed fewer manual follow-ups</li>
             </ul>
           </div>
@@ -231,9 +233,9 @@ const STOPS = [
             <h3 class="big">HP Hood</h3>
             <p class="when">IT Technician Intern in Lynnfield, MA, June to December</p>
             <ul>
-              <li>Led a device data migration for more than 50 people and cut each transfer from about 20 minutes to 5</li>
-              <li>Wrote C# scripts and SQL queries for quarterly compliance audits</li>
-              <li>Resolved 40 to 80 tickets a day while meeting response targets</li>
+              <li>Led a device data migration for more than 50 people, with a new secure cloud transfer that cut each one from about 20 minutes to 5</li>
+              <li>Wrote C# scripts and SQL queries for quarterly compliance audits, in line with NIST protocols</li>
+              <li>Resolved 40 to 80 tickets a day, most severe first, and met response targets</li>
             </ul>
           </div>
         </li>
@@ -243,7 +245,8 @@ const STOPS = [
             <h3 class="big">Esports Center</h3>
             <p class="when">Support Staff at UMass Lowell, September 2025 to now</p>
             <ul>
-              <li>Keep 51 gaming PCs running and fix hardware and network problems</li>
+              <li>Keep the gaming PCs running and fix hardware and network problems for students</li>
+              <li>Log the gear students check out and return</li>
               <li>Host weekly events and support tournaments and team practices</li>
             </ul>
           </div>
@@ -351,6 +354,8 @@ const STOPS = [
           <a class="bubble mine link in-turn" href="mailto:ariasg1214@gmail.com"><b class="big">Email</b>ariasg1214@gmail.com</a>
           <a class="bubble mine link in-turn" href="https://www.linkedin.com/in/geoa"><b class="big">LinkedIn</b>linkedin.com/in/geoa</a>
           <a class="bubble mine link in-turn" href="https://github.com/geowasd"><b class="big">GitHub</b>github.com/geowasd</a>
+          <p class="bubble in-turn">Can you send me your résumé?</p>
+          <a class="bubble mine link in-turn" href="resume/Geovanni-Arias-Resume.pdf" target="_blank"><b class="big">Résumé</b>Open the PDF</a>
         </div>
       </div>
     `
