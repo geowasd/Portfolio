@@ -37,6 +37,7 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 - A movement is one curve from start to finish. It winds up, overshoots a little and settles, and parts go one after another, never all at once.
 - Hide a change behind an effect: the notes are sorted while the fight cloud covers them.
 - With reduced motion, things change without moving.
+- Music and sound effects each have their own switch. The first time the music goes on, the effects join in.
 - Music is calm and never starts before a click. It gets softer towards midnight.
 - The music, wind, paper and page turn are picked by ear and final. Don't change them.
 

@@ -99,7 +99,10 @@
     </div>
     <div id="time"><b class="big" id="hhmm">8:15</b><span id="part">Morning</span></div>
   </header>
-  <button class="sound-button"><i></i><i></i><i></i><span>Play music</span></button>
+  <div class="sound-tray" role="group" aria-label="Sound">
+    <button data-sound="music" aria-pressed="false"><i></i><i></i><i></i><span>Music</span></button>
+    <button data-sound="effects" aria-pressed="false" aria-label="SFX, sound effects"><span>SFX</span></button>
+  </div>
   <div id="wind" aria-hidden="true"></div>
   <p id="hint">Swipe the day, tap a card</p>
   <div id="track" role="group" aria-label="Sections"></div>
@@ -113,7 +116,10 @@
     <svg class="big-star small" aria-hidden="true"><use href="#star"/></svg>
     <div class="halftone"></div>
   </div>
-  <button class="sound-button"><i></i><i></i><i></i><span>Play music</span></button>
+  <div class="sound-tray" role="group" aria-label="Sound">
+    <button data-sound="music" aria-pressed="false"><i></i><i></i><i></i><span>Music</span></button>
+    <button data-sound="effects" aria-pressed="false" aria-label="SFX, sound effects"><span>SFX</span></button>
+  </div>
   <div class="in">
     <button id="back">Back to the city</button>
     <h2 class="big" id="st" tabindex="-1"></h2>

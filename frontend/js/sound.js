@@ -4,6 +4,7 @@
 
 const LOOP = 24 * 4 * 60 / 88; // the music is 24 bars at 88 beats a minute, in seconds
 const MUSIC_VOLUME = 0.45; // well under the effects
+const EFFECTS_VOLUME = 1.8;
 
 function makeNoise(context) {
   const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
@@ -13,8 +14,8 @@ function makeNoise(context) {
 }
 
 function makeStudio(context) {
-  const music = new GainNode(context, { gain: MUSIC_VOLUME });
-  const effects = new GainNode(context, { gain: 1.8 });
+  const music = new GainNode(context, { gain: 0 });
+  const effects = new GainNode(context, { gain: 0 });
   const master = new GainNode(context, { gain: 0.8 });
   music.connect(master);
   effects.connect(master);
@@ -79,50 +80,57 @@ const EFFECTS = {
 };
 
 const Sound = (() => {
+  const on = { music: false, effects: false };
   let studio = null;
-  let on = false;
   let day = 0;
-  let loaded = false;
+  let musicLoaded = false;
 
   // The music gets softer towards midnight
-  const musicVolume = () => MUSIC_VOLUME * (1 - day * 0.35);
+  const musicVolume = () => (on.music ? MUSIC_VOLUME * (1 - day * 0.35) : 0);
+  const effectsVolume = () => (on.effects ? EFFECTS_VOLUME : 0);
+  const fade = (node, volume, seconds) => node.gain.setTargetAtTime(volume, studio.context.currentTime, seconds);
 
-  function load() {
-    loaded = true;
-    loadClip(studio.context, 'card').then(clip => { studio.card = clip; }).catch(console.error);
+  function loadMusic() {
+    musicLoaded = true;
     loadClip(studio.context, 'music').then(clip => startMusic(studio, clip)).catch(error => {
-      loaded = false; // the next press tries again
+      musicLoaded = false; // the next press tries again
       console.error(error);
     });
   }
 
-  function toggle() {
-    on = !on;
-    if (on) {
-      if (!studio) {
-        studio = makeStudio(new AudioContext());
-        studio.music.gain.value = musicVolume();
-      }
-      if (!loaded) load();
-      studio.context.resume();
-    } else {
-      studio.context.suspend();
-    }
-    return on;
+  function loadCard() {
+    loadClip(studio.context, 'card').then(clip => { studio.card = clip; }).catch(console.error);
   }
 
-  // Stay quiet while the page is in the background
-  document.addEventListener('visibilitychange', () => {
-    if (on) document.hidden ? studio.context.suspend() : studio.context.resume();
-  });
+  // Sleep when there is nothing to hear, or while the page is in the background
+  function wakeOrSleep() {
+    const awake = (on.music || on.effects) && !document.hidden;
+    awake ? studio.context.resume() : studio.context.suspend();
+  }
+  document.addEventListener('visibilitychange', () => { if (studio) wakeOrSleep(); });
+
+  // Turns 'music' or 'effects' on or off
+  function set(kind, value) {
+    on[kind] = value;
+    if (!studio) {
+      if (!value) return;
+      studio = makeStudio(new AudioContext());
+    }
+    if (on.music && !musicLoaded) loadMusic();
+    if (on.effects && !studio.card) loadCard();
+    fade(studio.music, musicVolume(), 0.1);
+    fade(studio.effects, effectsVolume(), 0.02);
+    wakeOrSleep();
+  }
 
   return {
-    toggle,
-    play: (effect, detail) => { if (on) EFFECTS[effect](studio, detail); },
+    set,
+    isOn: kind => on[kind],
+    play: (effect, detail) => { if (on.effects) EFFECTS[effect](studio, detail); },
     // day runs from 0 (morning) to 1 (midnight)
     setDay: now => {
       day = now;
-      if (studio) studio.music.gain.setTargetAtTime(musicVolume(), studio.context.currentTime, 0.6);
+      if (studio) fade(studio.music, musicVolume(), 0.6);
     },
   };
 })();
