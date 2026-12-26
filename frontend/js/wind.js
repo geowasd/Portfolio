@@ -17,16 +17,20 @@ function soundWord(text, className) {
   return word;
 }
 
+// The streaks and leaves are made once and flown again each time
+const wind = document.getElementById('wind');
+wind.innerHTML = [[21, 0.9], [34, 0.6], [48, 1.1], [64, 0.75]].map(([top, size]) => `
+  <svg class="streak" viewBox="-4 -4 550 72" style="top:${top}%;width:${size * 60}vw;left:${(top * 7) % 45}%">
+    <path d="${CURL}" pathLength="1" stroke="#0a0608" stroke-width="9"/><path d="${CURL}" pathLength="1" stroke="#fff" stroke-width="5"/>
+  </svg>`).join('') + Array.from({ length: 7 }, (_, i) => `
+  <svg class="leaf" viewBox="-2 -10 38 30" style="top:${18 + (i * 29) % 58}%"><path d="${LEAF}"/><path d="M2 9L28 1" stroke="#fff" stroke-width="2"/></svg>`).join('');
+
 // direction: 1 when the day moves forward (wind blows left), -1 when it goes back
 function gust(direction, text) {
-  const wind = document.getElementById('wind');
   const from = direction * 100;
-
-  wind.innerHTML = [[21, 0.9], [34, 0.6], [48, 1.1], [64, 0.75]].map(([top, size]) => `
-    <svg class="streak" viewBox="-4 -4 550 72" style="top:${top}%;width:${size * 60}vw;left:${(top * 7) % 45}%;scale:${-direction} 1">
-      <path d="${CURL}" pathLength="1" stroke="#0a0608" stroke-width="9"/><path d="${CURL}" pathLength="1" stroke="#fff" stroke-width="5"/>
-    </svg>`).join('') + Array.from({ length: 7 }, (_, i) => `
-    <svg class="leaf" viewBox="-2 -10 38 30" style="top:${18 + (i * 29) % 58}%"><path d="${LEAF}"/><path d="M2 9L28 1" stroke="#fff" stroke-width="2"/></svg>`).join('');
+  wind.querySelector('.gust')?.remove();
+  wind.getAnimations({ subtree: true }).forEach(flight => flight.cancel());
+  wind.style.setProperty('--way', -direction);
 
   wind.querySelectorAll('.streak path').forEach((path, i) => path.animate([
     { strokeDasharray: '0 1', strokeDashoffset: 0 },
@@ -53,12 +57,6 @@ function gust(direction, text) {
     delay: (direction > 0 ? i : letters.length - 1 - i) * 35,
     fill: 'both',
   }));
-
-  // The student leans into it
-  document.getElementById('geo').animate(
-    [{ transform: 'none' }, { transform: `skewX(${direction * 4}deg)`, offset: 0.35 }, { transform: 'none' }],
-    { duration: 900, easing: 'ease-in-out' },
-  );
 }
 
 function shout(text) {

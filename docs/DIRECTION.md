@@ -33,7 +33,7 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 - Music is calm and never starts before a click. It gets softer towards midnight.
 
 ## The character
-Big round curly hair, squarish glasses, mustache and beard, hoodie. Seen from behind with a backpack on the home page.
+Big round curly hair, squarish glasses, mustache and beard, hoodie. Seen from behind with a backpack on the home page, from the second card on. The first card is already a portrait. The character leans from the feet when the day moves, and nothing ever jumps.
 
 ## Never add
 - Spiky hair, or circles and rings for curls.
@@ -46,4 +46,6 @@ Big round curly hair, squarish glasses, mustache and beard, hoodie. Seen from be
 ## Always keep
 - Cards in order: About, Projects, Experience, Skills, Contact.
 - Experience in time order, ending at a new grad role in 2028.
+- The Woooosh and wind as they are. geo likes them.
+- Card drawings that are clear at a glance: portrait, laptop, bus with a driver, toolbox, phone.
 - Only facts that are true in the code or the resume.

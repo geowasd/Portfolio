@@ -69,6 +69,8 @@ $('stars').innerHTML = Array.from({ length: 34 }, (_, i) => {
 
 const lightCity = makeCity($('near'));
 const lightStreet = makeCity($('street'));
+const towerHours = document.querySelectorAll('.tower-hour');
+const towerMinutes = document.querySelectorAll('.tower-minute');
 
 /* ---------- Draw the time of day ---------- */
 
@@ -101,8 +103,8 @@ function draw() {
   $('hour').setAttribute('transform', `rotate(${minutes / 2})`);
   $('min').setAttribute('transform', `rotate(${minutes * 6})`);
   // The clock tower tells the same time
-  document.querySelectorAll('.tower-hour').forEach(hand => hand.setAttribute('transform', `rotate(${minutes / 2} 513 112)`));
-  document.querySelectorAll('.tower-minute').forEach(hand => hand.setAttribute('transform', `rotate(${minutes * 6} 513 112)`));
+  towerHours.forEach(hand => hand.setAttribute('transform', `rotate(${minutes / 2} 513 112)`));
+  towerMinutes.forEach(hand => hand.setAttribute('transform', `rotate(${minutes * 6} 513 112)`));
 
   // Sun crosses the sky, then a shadow turns it into a moon
   const day = progress / LAST;
@@ -126,6 +128,12 @@ function draw() {
   $('mid').style.transform = `translateX(${progress * -13}px)`;
   $('near').style.transform = `translateX(${progress * -26}px)`;
 
+  // The first card is already a portrait, so the character waits off screen
+  // and comes in as the day starts moving
+  const arrival = clamp((progress - 0.1) / 0.8, 0, 1);
+  $('geo').style.transform = `translateX(${(1 - arrival * arrival * (3 - 2 * arrival)) * 130}%)`;
+  lean(progress);
+
   // Cards tilt and shrink away from the middle
   cards.forEach((card, k) => {
     const distance = clamp(k - progress, -1, 1);
@@ -142,6 +150,38 @@ function draw() {
     $('part').textContent = STOPS[current].part;
     stopButtons.forEach((button, k) => button.setAttribute('aria-current', k === current));
   }
+}
+
+// The character is pushed by how fast the day moves and springs back upright.
+// One spring that never restarts, so quick swipes can't make it jump.
+const body = { angle: 0, speed: 0, last: null, push: 0, running: false, time: 0 };
+
+function lean(progress) {
+  body.push += (progress - (body.last ?? progress)) * -28;
+  body.last = progress;
+  if (body.running || reducedMotion.matches || Math.abs(body.push) < 0.01) return;
+  body.running = true;
+  body.time = performance.now();
+  requestAnimationFrame(swing);
+}
+
+function swing(now) {
+  // Small fixed steps keep the spring the same at any frame rate
+  let left = Math.min(50, now - body.time);
+  body.time = now;
+  body.speed += body.push;
+  body.push = 0;
+  for (; left > 0; left -= 4) {
+    const seconds = Math.min(4, left) / 1000;
+    body.speed += (-70 * body.angle - 11 * body.speed) * seconds;
+    body.angle += body.speed * seconds;
+  }
+  const moving = Math.abs(body.angle) > 0.02 || Math.abs(body.speed) > 0.05;
+  if (!moving) body.angle = body.speed = 0;
+  $('figure').style.transform = `rotate(${body.angle}deg)`;
+  $('geo').style.setProperty('--hair', `${body.angle * 1.6}deg`);
+  body.running = moving;
+  if (moving) requestAnimationFrame(swing);
 }
 
 /* ---------- Moving between cards ---------- */
@@ -323,7 +363,7 @@ function setUpDemo() {
 
     if (reducedMotion.matches) return;
     items.forEach(({ item }, i) => item.animate(
-      [{ transform: `translateY(${before[i] - item.offsetTop}px)` }, {}],
+      [{ translate: `0 ${before[i] - item.offsetTop}px` }, { translate: '0 0' }],
       { duration: 450, delay: i * 40, fill: 'backwards', easing: 'cubic-bezier(.3, 1.3, .5, 1)' },
     ));
   });
