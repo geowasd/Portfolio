@@ -29,6 +29,7 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 
 ## Motion and sound
 - Swiping blows wind with one big sound word. Opening a card says Fwip. Nothing else shouts.
+- A card's drawing plays one short animation when you land on it, then holds still on the exact drawing. Nothing on a card loops.
 - With reduced motion, things change without moving.
 - Music is calm and never starts before a click. It gets softer towards midnight.
 - The music, wind, paper and page turn are picked by ear and final. Don't change them.

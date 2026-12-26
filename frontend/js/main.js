@@ -75,6 +75,7 @@ const towerMinutes = document.querySelectorAll('.tower-minute');
 /* ---------- Draw the time of day ---------- */
 
 let current = -1; // index of the card in the middle
+let landed = -1; // the last card whose drawing played
 
 const cardStep = () => cards[1].offsetLeft - cards[0].offsetLeft;
 
@@ -142,6 +143,10 @@ function draw() {
   });
 
   const nearest = Math.round(progress);
+  if (nearest !== landed && Math.abs(progress - nearest) < 0.12) {
+    landed = nearest;
+    play(cards[landed]);
+  }
   if (nearest !== current) {
     if (current >= 0 && sheet.hidden) Sound.play('wind', Math.sign(nearest - current));
     const blows = current >= 0 && sheet.hidden && !reducedMotion.matches;
@@ -151,6 +156,17 @@ function draw() {
     stopButtons.forEach((button, k) => button.setAttribute('aria-current', k === current));
   }
 }
+
+// A drawing plays once, then holds still. If it is still playing, let it finish.
+function play(picture) {
+  if (picture.getAnimations({ subtree: true }).some(each => each.animationName && each.playState !== 'finished')) return;
+  picture.classList.remove('live');
+  picture.getBoundingClientRect(); // makes the browser notice, so it can start again
+  picture.classList.add('live');
+}
+cards.forEach(card => card.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse') play(card);
+}));
 
 // The character is pushed by how fast the day moves and springs back upright.
 // One spring that never restarts, so quick swipes can't make it jump.
@@ -315,6 +331,7 @@ function showFromAddress() {
     $('body-in').innerHTML = STOPS[index].body;
     const portrait = document.querySelector('.portrait');
     if (portrait) portrait.innerHTML = `<svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${STOPS[index].art}</svg>`;
+    if (portrait) play(portrait);
     hideHint();
     if ($('demo-run')) setUpDemo();
     sheet.hidden = false;
