@@ -8,7 +8,7 @@
 //            are shades of the sky colour)
 //   body     what shows when the card is opened
 //
-// Named parts of a drawing (class="bus", "lamp", "phone") are moved by css/pictures.css
+// Named parts of a drawing (class="bus", "lamp", "phone") are moved by js/pictures.js
 // when you land on the card. They always end exactly where they are drawn here.
 
 // Sample notes for the Notes API demo, in the messy order they start in.
@@ -53,7 +53,7 @@ const STOPS = [
       <path d="M79 132Q88 126 100 129Q101 131 102 129Q114 126 123 133Q114 134 102 133H100Q88 133 79 132Z"/>
       <path d="M86 137Q101 146 117 137" fill="none" stroke="#0a0608" stroke-width="2.8" stroke-linecap="round"/><path class="deep" d="M91 140Q101 145 111 140Q102 149 91 140Z"/>
       <path d="M80 146Q88 152 101 153Q114 152 122 146Q117 158 101 160Q85 158 80 146Z"/></g></g>
-      <path class="paper spark" d="M137 72l4 13l13 4l-13 4l-4 13l-4 -13l-13 -4l13 -4z"/>
+      <path class="paper spark" opacity="0" d="M137 72l4 13l13 4l-13 4l-4 13l-4 -13l-13 -4l13 -4z"/>
     `,
     body: `
       <div class="profile">
@@ -123,13 +123,13 @@ const STOPS = [
           <svg viewBox="0 0 440 330" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Drawing of a livestream beside a ranked list of buyers">
             <path class="tone" d="M0 0H440V330H0Z"/><path class="pale" d="M0 0H190L70 330H0Z"/><path d="M200 330L440 90V330Z" fill="url(#dots)" opacity=".4"/>
             <path d="M34 40L196 26L206 292L46 304Z"/><path class="deep" d="M46 54L184 42L194 278L58 290Z"/><path class="pale" d="M46 54L110 48L60 200L52 200Z" opacity=".5"/>
-            <path d="M92 220q4 -34 32 -38q30 2 38 36l3 62l-70 6z"/><circle class="paper" cx="124" cy="150" r="24"/><path d="M100 146q0 -26 25 -27q26 2 24 28q-10 -14 -24 -13t-25 12z"/>
-            <path class="paper" d="M138 206l34 -22l12 18l-34 24z" stroke="#0a0608" stroke-width="3"/><path d="M160 190q2 -14 12 -7" fill="none" stroke="#0a0608" stroke-width="3"/>
-            <path class="paper" d="M60 66l52 -4v20l-51 4z"/><circle cx="72" cy="75" r="5"/><path d="M82 75l22 -2" stroke="#0a0608" stroke-width="5"/>
-            <g stroke="#0a0608" stroke-width="4"><path class="paper" d="M228 48L418 38L414 92L232 100Z"/><path class="paper" d="M236 116L396 110L392 160L240 166Z"/><path class="paper" d="M244 182L372 178L369 224L247 229Z"/></g>
-            <circle cx="256" cy="73" r="15"/><circle cx="262" cy="140" r="14"/><circle cx="268" cy="205" r="12"/>
-            <path d="M282 66l110 -5M288 133l80 -3M292 199l56 -2" stroke="#0a0608" stroke-width="10"/><path d="M282 84l60 -3M288 150l44 -2M292 215l30 -1" stroke="#0a0608" stroke-width="5" opacity=".5"/>
-            <path class="paper" stroke="#0a0608" stroke-width="4" d="M238 256q-14 -16 -24 -2q-6 14 24 34q30 -20 24 -34q-10 -14 -24 2zM296 268q-9 -10 -16 -1q-4 9 16 23q20 -14 16 -23q-7 -9 -16 1z"/>
+            <g class="host"><path d="M92 220q4 -34 32 -38q30 2 38 36l3 62l-70 6z"/><circle class="paper" cx="124" cy="150" r="24"/><path d="M100 146q0 -26 25 -27q26 2 24 28q-10 -14 -24 -13t-25 12z"/>
+            <g class="item"><path class="paper" d="M138 206l34 -22l12 18l-34 24z" stroke="#0a0608" stroke-width="3"/><path d="M160 190q2 -14 12 -7" fill="none" stroke="#0a0608" stroke-width="3"/></g></g>
+            <path class="paper" d="M60 66l52 -4v20l-51 4z"/><circle class="live-dot" cx="72" cy="75" r="5"/><path d="M82 75l22 -2" stroke="#0a0608" stroke-width="5"/>
+            <g class="buyer" stroke="#0a0608"><path class="paper" stroke-width="4" d="M228 48L418 38L414 92L232 100Z"/><circle stroke="none" cx="256" cy="73" r="15"/><path class="spent" stroke-width="10" d="M282 66l110 -5"/><path stroke-width="5" opacity=".5" d="M282 84l60 -3"/></g>
+            <g class="buyer" stroke="#0a0608"><path class="paper" stroke-width="4" d="M236 116L396 110L392 160L240 166Z"/><circle stroke="none" cx="262" cy="140" r="14"/><path class="spent" stroke-width="10" d="M288 133l80 -3"/><path stroke-width="5" opacity=".5" d="M288 150l44 -2"/></g>
+            <g class="buyer" stroke="#0a0608"><path class="paper" stroke-width="4" d="M244 182L372 178L369 224L247 229Z"/><circle stroke="none" cx="268" cy="205" r="12"/><path class="spent" stroke-width="10" d="M292 199l56 -2"/><path stroke-width="5" opacity=".5" d="M292 215l30 -1"/></g>
+            <path class="paper heart" stroke="#0a0608" stroke-width="4" d="M238 256q-14 -16 -24 -2q-6 14 24 34q30 -20 24 -34q-10 -14 -24 2z"/><path class="paper heart" stroke="#0a0608" stroke-width="4" d="M296 268q-9 -10 -16 -1q-4 9 16 23q20 -14 16 -23q-7 -9 -16 1z"/>
           </svg>
         </div>
         <div class="slab dark">
@@ -149,10 +149,10 @@ const STOPS = [
         <div class="picture">
           <svg viewBox="0 0 440 330" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawing of three tanks piped into one gauge">
             <path class="tone" d="M0 0H440V330H0Z"/><path class="deep" d="M0 250L440 210V330H0Z"/><path class="pale" d="M250 0H440V120Z"/><path d="M0 0H180L0 190Z" fill="url(#dots)" opacity=".35"/>
-            <g fill="none" stroke="#0a0608" stroke-width="26"><path d="M78 120V196H230M200 104V196M322 112V196H214M214 196V240"/></g><g fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"><path d="M78 130V196H214M200 120V196M322 124V196H214V236"/></g>
-            <g stroke="#0a0608" stroke-width="5"><path class="paper" d="M38 40h80v86h-80zM160 26h80v86h-80zM282 34h80v86h-80z"/><path class="pale" d="M38 84h80v42h-80z"/><path class="deep" d="M160 58h80v54h-80z"/><path class="tone" d="M282 92h80v28h-80z"/></g>
+            <g fill="none" stroke="#0a0608" stroke-width="26"><path d="M78 120V196H230M200 104V196M322 112V196H214M214 196V240"/></g><g class="flow" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"><path d="M78 130V196H214M200 120V196M322 124V196H214V236"/></g>
+            <g stroke="#0a0608" stroke-width="5"><path class="paper" d="M38 40h80v86h-80zM160 26h80v86h-80zM282 34h80v86h-80z"/><path class="pale liquid" d="M38 84h80v42h-80z"/><path class="deep liquid" d="M160 58h80v54h-80z"/><path class="tone liquid" d="M282 92h80v28h-80z"/></g>
             <path d="M32 32h92v12h-92zM154 18h92v12h-92zM276 26h92v12h-92zM50 56h18v6h-18zM172 42h18v6h-18zM294 50h18v6h-18z"/><path d="M38 40h22v86h-22zM160 26h22v86h-22zM282 34h22v86h-22z" fill="#fff" opacity=".35"/>
-            <path d="M120 316a94 94 0 0 1 188 0z"/><path class="paper" d="M132 312a82 82 0 0 1 164 0z"/><path class="tone" d="M132 312a82 82 0 0 1 24 -58l22 22a51 51 0 0 0 -15 36z"/><path class="deep" d="M296 312a82 82 0 0 0 -24 -58l-22 22a51 51 0 0 1 15 36z"/><path d="M208 314l50 -56l-40 62z" stroke="#0a0608" stroke-width="3"/><circle cx="214" cy="312" r="13"/>
+            <path d="M120 316a94 94 0 0 1 188 0z"/><path class="paper" d="M132 312a82 82 0 0 1 164 0z"/><path class="tone" d="M132 312a82 82 0 0 1 24 -58l22 22a51 51 0 0 0 -15 36z"/><path class="deep" d="M296 312a82 82 0 0 0 -24 -58l-22 22a51 51 0 0 1 15 36z"/><path class="needle" d="M208 314l50 -56l-40 62z" stroke="#0a0608" stroke-width="3"/><circle cx="214" cy="312" r="13"/>
           </svg>
         </div>
         <div class="slab">
@@ -171,9 +171,11 @@ const STOPS = [
           <svg viewBox="0 0 440 330" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Drawing of this site, with its cards over the city">
             <path class="deep" d="M0 0H440V330H0Z"/><path d="M0 0H440V200Z" fill="url(#dots)" opacity=".4"/><path d="M24 34H420V300H24Z"/><path class="tone" d="M34 62H410V290H34Z"/><path class="pale" d="M34 180L410 90V130L34 236Z"/>
             <circle class="paper" cx="48" cy="48" r="5"/><circle class="tone" cx="66" cy="48" r="5"/><path d="M90 48H280" stroke="#fff" stroke-width="7"/>
-            <circle class="paper" cx="110" cy="142" r="48"/><path d="M110 142V104M110 142l26 14" stroke="#0a0608" stroke-width="5"/>
-            <path d="M34 290V232H96V214H104L118 184L132 214H140V246H196V226L214 214L232 226L250 214V246H300V204H350V240H410V290Z"/><path d="M46 246h8v10h-8zM62 246h8v10h-8zM78 246h8v10h-8zM310 220h8v10h-8zM326 220h8v10h-8zM310 240h8v10h-8zM326 240h8v10h-8z" fill="#ffe27a"/>
-            <g stroke="#0a0608" stroke-width="4"><path class="paper" d="M176 96l70 -6l5 104l-72 5zM268 102l56 4l-5 86l-57 -3zM346 108l46 5l-6 72l-46 -4z"/></g><path d="M178 168l72 -5l1 31l-72 5zM264 166l56 3l-1 23l-57 -3zM343 164l45 4l-2 17l-46 -4z"/><path class="tone" d="M184 104l54 -5l2 56l-54 4zM274 110l42 3l-3 46l-42 -2zM352 116l33 3l-3 38l-33 -3z"/>
+            <circle class="paper" cx="110" cy="142" r="48"/><path class="minute-hand" d="M110 142V104" stroke="#0a0608" stroke-width="5"/><path class="hour-hand" d="M110 142l26 14" stroke="#0a0608" stroke-width="5"/>
+            <path d="M34 290V232H96V214H104L118 184L132 214H140V246H196V226L214 214L232 226L250 214V246H300V204H350V240H410V290Z"/><g fill="#ffe27a"><path class="lit" d="M326 220h8v10h-8z"/><path class="lit" d="M62 246h8v10h-8z"/><path class="lit" d="M310 240h8v10h-8z"/><path class="lit" d="M46 246h8v10h-8z"/><path class="lit" d="M326 240h8v10h-8z"/><path class="lit" d="M78 246h8v10h-8z"/><path class="lit" d="M310 220h8v10h-8z"/></g>
+            <g class="tile"><path class="paper" stroke="#0a0608" stroke-width="4" d="M176 96l70 -6l5 104l-72 5z"/><path d="M178 168l72 -5l1 31l-72 5z"/><path class="tone" d="M184 104l54 -5l2 56l-54 4z"/></g>
+            <g class="tile"><path class="paper" stroke="#0a0608" stroke-width="4" d="M268 102l56 4l-5 86l-57 -3z"/><path d="M264 166l56 3l-1 23l-57 -3z"/><path class="tone" d="M274 110l42 3l-3 46l-42 -2z"/></g>
+            <g class="tile"><path class="paper" stroke="#0a0608" stroke-width="4" d="M346 108l46 5l-6 72l-46 -4z"/><path d="M343 164l45 4l-2 17l-46 -4z"/><path class="tone" d="M352 116l33 3l-3 38l-33 -3z"/></g>
           </svg>
         </div>
         <div class="slab dark">
@@ -284,7 +286,7 @@ const STOPS = [
       <g stroke="#0a0608" stroke-width="4" stroke-linejoin="round">
         <path class="deep" d="M30 92L170 84L166 140H34Z"/>
         <path class="paper tool" style="--i: 0" d="M53 142L45 90Q34 86 33 74L36 63L45 74L54 72L57 59Q66 65 64 77Q63 84 57 88L65 140Z"/>
-        <g class="tool" style="--i: 1"><path class="tone" d="M70 74L112 69L116 116L74 120Z"/><path d="M88 80q-7 1 -6 7l1 5q0 4 -5 5q6 0 6 4l1 5q1 6 8 4M98 79q7 -1 8 5l0 5q1 4 6 3q-6 2 -5 6l1 5q0 6 -7 7" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="tool" style="--i: 1"><path class="tone" d="M70 74L112 69L116 116L74 120Z"/><path transform="translate(93 95) rotate(-5.8)" d="M-5 -14q-6 0 -6 6v3q0 5 -5 5q5 0 5 5v3q0 6 6 6M5 -14q6 0 6 6v3q0 5 5 5q-5 0 -5 5v3q0 6 -6 6" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
         <g class="tool" style="--i: 2"><path class="paper" d="M121 82Q121 74 136 74T151 82V122Q151 130 136 130T121 122Z"/><path d="M121 83Q122 91 136 91T151 83M121 97Q122 105 136 105T151 97M121 111Q122 119 136 119T151 111" fill="none"/></g>
         <g class="tool" style="--i: 3"><path class="pale" d="M158 68L170 66L173 92L161 94Z"/><path class="paper" d="M165 93L170 92L172 142H166Z"/></g>
       </g>

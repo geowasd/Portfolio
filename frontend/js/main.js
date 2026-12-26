@@ -2,7 +2,7 @@
 // `progress` (0 = first card, morning; 4 = last card, midnight), and draw()
 // works out the colour, clock, sun and city from it.
 // STOPS comes from content.js, makeCity from city.js, gust and shout from wind.js,
-// Sound from sound.js.
+// Sound from sound.js, play and watchPictures from pictures.js, brawl and swat from fight.js.
 
 const $ = id => document.getElementById(id);
 const track = $('track');
@@ -143,7 +143,7 @@ function draw() {
   });
 
   const nearest = Math.round(progress);
-  if (nearest !== landed && Math.abs(progress - nearest) < 0.12) {
+  if (nearest !== landed && progress === nearest) {
     landed = nearest;
     play(cards[landed]);
   }
@@ -157,16 +157,16 @@ function draw() {
   }
 }
 
-// A drawing plays once, then holds still. If it is still playing, let it finish.
-function play(picture) {
-  if (picture.getAnimations({ subtree: true }).some(each => each.animationName && each.playState !== 'finished')) return;
-  picture.classList.remove('live');
-  picture.getBoundingClientRect(); // makes the browser notice, so it can start again
-  picture.classList.add('live');
-}
+// Pictures play again when a mouse goes over them, or when you tap one in a section
 cards.forEach(card => card.addEventListener('pointerenter', event => {
   if (event.pointerType === 'mouse') play(card);
 }));
+const replay = event => {
+  const picture = event.target.closest(PICTURES);
+  if (picture && !event.target.closest('button') && !picture.contains(event.relatedTarget)) play(picture);
+};
+sheet.addEventListener('click', replay);
+sheet.addEventListener('pointerover', event => { if (event.pointerType === 'mouse') replay(event); });
 
 // The character is pushed by how fast the day moves and springs back upright.
 // One spring that never restarts, so quick swipes can't make it jump.
@@ -331,13 +331,15 @@ function showFromAddress() {
     $('body-in').innerHTML = STOPS[index].body;
     const portrait = document.querySelector('.portrait');
     if (portrait) portrait.innerHTML = `<svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${STOPS[index].art}</svg>`;
-    if (portrait) play(portrait);
     hideHint();
-    if ($('demo-run')) setUpDemo();
     sheet.hidden = false;
     sheet.scrollTop = 0;
+    if ($('demo-run')) setUpDemo();
+    const route = document.querySelector('.route');
+    if (route) setUpRoute(route);
     lightStreet(index === LAST ? 1 : (index - 0.4) / 3.2);
     slideIn();
+    watchPictures(sheet);
     $('home').inert = true;
     $('st').focus({ preventScroll: true });
   } else if (!sheet.hidden) {
@@ -347,10 +349,12 @@ function showFromAddress() {
   }
 }
 
-// Notes API demo: messy notes slide into a schedule, and back again.
+// Notes API demo: the notes fight it out in a cloud and come out in order.
+// Pressed again, a cat knocks them over.
 function setUpDemo() {
   const list = $('demo-notes');
   const button = $('demo-run');
+  const desk = list.parentElement;
   let planned = false;
 
   const minutesOf = note => {
@@ -368,22 +372,83 @@ function setUpDemo() {
     return { item, minutes: minutesOf(note) };
   });
 
-  button.addEventListener('click', () => {
-    planned = !planned;
-    Sound.play('paper');
-    const before = items.map(({ item }) => item.offsetTop);
+  const change = () => {
     const order = planned ? [...items].sort((a, b) => a.minutes - b.minutes) : items;
-
     list.classList.toggle('planned', planned);
     list.append(...order.map(({ item }) => item));
-    button.textContent = planned ? 'Mess it up again' : 'Plan my day';
+  };
 
-    if (reducedMotion.matches) return;
-    items.forEach(({ item }, i) => item.animate(
-      [{ translate: `0 ${before[i] - item.offsetTop}px` }, { translate: '0 0' }],
-      { duration: 450, delay: i * 40, fill: 'backwards', easing: 'cubic-bezier(.3, 1.3, .5, 1)' },
-    ));
+  button.addEventListener('click', async () => {
+    if (desk.classList.contains('busy')) return; // one thing at a time
+    planned = !planned;
+    Sound.play('paper');
+    if (reducedMotion.matches) {
+      change();
+    } else {
+      desk.classList.add('busy');
+      button.textContent = planned ? 'Sorting it out…' : 'Hey, get down!';
+      await (planned ? brawl : swat)(list, items.map(({ item }) => item), change);
+      desk.classList.remove('busy');
+    }
+    button.textContent = planned ? 'Mess it up again' : 'Plan my day';
   });
+}
+
+// Experience: a little bus follows the route while you scroll, and each stop turns
+// over when the bus gets there.
+const BUS = `<svg viewBox="0 0 44 72"><path d="M5 8Q22 0 39 8V62Q22 70 5 62Z" stroke="#fff" stroke-width="3"/>
+  <path d="M10 50Q22 57 34 50V60Q22 65 10 60Z" fill="#fff"/><path class="tone" d="M10 12h24v5h-24zM10 22h24v22h-24z"/><path d="M14 27h16M14 33h16M14 39h16" stroke="#0a0608" stroke-width="3"/>
+  <path d="M1 46h5v7H1zM38 46h5v7h-5z" fill="#fff"/></svg>`;
+
+function setUpRoute(route) {
+  const bus = document.createElement('div');
+  bus.id = 'route-bus';
+  bus.setAttribute('aria-hidden', 'true');
+  bus.innerHTML = BUS;
+  route.append(bus);
+  const stops = [...route.querySelectorAll('.stop-row')];
+  const placeOf = stop => stop.offsetTop + 28;
+
+  if (reducedMotion.matches) { // parked where you are now
+    bus.style.transform = `translateY(${placeOf(route.querySelector('.here'))}px)`;
+    return;
+  }
+
+  let y = placeOf(stops[0]);
+  let last = 0;
+  let reached = 0;
+  const goal = () => {
+    const eyeLine = sheet.clientHeight * 0.42 - (route.getBoundingClientRect().top - sheet.getBoundingClientRect().top);
+    // the end of the page is always the last stop
+    const atEnd = sheet.scrollTop + sheet.clientHeight > sheet.scrollHeight - 40;
+    return atEnd ? placeOf(stops.at(-1)) : clamp(eyeLine, placeOf(stops[0]), placeOf(stops.at(-1)));
+  };
+  const follow = now => {
+    const target = goal();
+    const step = 1 - Math.exp(-Math.min(50, now - last) / 130); // same speed at any frame rate
+    last = now;
+    const before = y;
+    y += (target - y) * step;
+    const arrived = Math.abs(target - y) < 0.3;
+    if (arrived) y = target;
+    bus.style.transform = `translateY(${y}px) rotate(${clamp((y - before) * 0.5, -5, 5)}deg)`;
+    const passed = stops.filter(stop => placeOf(stop) <= y + 6).length;
+    if (passed !== reached) {
+      const stop = stops[Math.max(passed, reached) - 1];
+      if (reached) stop.animate(sample(24, t => ({ transform: `rotate(${45 + 180 * spring(t)}deg) scale(${1 + 0.35 * bump(t)})` })), { duration: 700, pseudoElement: '::before' });
+      reached = passed;
+    }
+    if (arrived || !route.isConnected) last = 0;
+    else requestAnimationFrame(follow);
+  };
+  const wake = () => {
+    if (!route.isConnected) return sheet.removeEventListener('scroll', wake);
+    if (last) return;
+    last = performance.now();
+    requestAnimationFrame(follow);
+  };
+  sheet.addEventListener('scroll', wake, { passive: true });
+  wake();
 }
 
 // Pieces of a section slide in from alternating sides
@@ -393,7 +458,12 @@ function slideIn() {
     [{ transform: `translateY(${i % 2 ? 80 : -80}px) rotate(${i % 2 ? 40 : -40}deg)`, opacity: 0 }, {}],
     { duration: 380, delay: 200 + i * 35, fill: 'backwards', easing: 'cubic-bezier(.2, 1.5, .4, 1)' },
   ));
-  document.querySelectorAll('#body-in .in-turn').forEach((piece, i) => piece.animate(
+  // Chat messages pop up one by one, from the side of whoever wrote them
+  document.querySelectorAll('.bubble').forEach((bubble, i) => {
+    bubble.style.transformOrigin = bubble.matches('.mine') ? '100% 60%' : '0% 60%';
+    bubble.animate(sample(28, t => ({ transform: `scale(${spring(t)})` })), { duration: 700, delay: 380 + i * 170, fill: 'backwards' });
+  });
+  document.querySelectorAll('#body-in .in-turn:not(.bubble)').forEach((piece, i) => piece.animate(
     [{ transform: `translateX(${i % 2 ? 60 : -60}px) rotate(${i % 2 ? 2 : -2}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
     { duration: 420, delay: 180 + Math.min(i, 6) * 70, fill: 'backwards', easing: 'cubic-bezier(.2, .9, .3, 1)' },
   ));

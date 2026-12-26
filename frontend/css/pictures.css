@@ -1,210 +1,86 @@
-/* The drawing on a card plays once when you land on it, then holds still.
-   main.js adds .live to start it. Every animation ends on the drawing as it is
-   written in content.js. --i is the turn order of parts that go one by one. */
+/* Things that only exist while a picture moves: the fight cloud, the cat's paw and
+   the bus on the route. The moves themselves are in js/pictures.js and js/fight.js. */
 
-.spark {
-  opacity: 0;
+.fight,
+.cat {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-
-  /* About: a nod, a blink and a glint on the glasses */
-  .live .nod {
-    transform-origin: 101px 166px;
-    animation: nod 1.3s ease-in-out;
-  }
-
-  .live .brows {
-    animation: brows 1.3s ease-in-out;
-  }
-
-  .live .blink {
-    transform-origin: 101px 106px;
-    animation: blink .9s .35s;
-  }
-
-  .live .spark {
-    transform-origin: 137px 89px;
-    animation: spark .7s .85s ease-out;
-  }
-
-  /* Projects: the code types itself while the coffee steams */
-  .live .typed {
-    animation: type .2s calc(.15s + var(--i)*.15s) linear backwards;
-  }
-
-  .live .memo {
-    transform-origin: 164px 24px;
-    animation: flutter 1.3s ease-in-out;
-  }
-
-  .live .memo.second {
-    transform-origin: 152px 63px;
-    animation-delay: .15s;
-  }
-
-  .live .steam {
-    animation: steam 1.6s ease-in-out;
-  }
-
-  /* Experience: the bus drives through the city, then brakes */
-  .live .road {
-    animation: road 1.8s cubic-bezier(.35,0,.25,1);
-  }
-
-  .live .skyline {
-    animation: skyline 1.8s cubic-bezier(.35,0,.25,1);
-  }
-
-  .live .wheel {
-    transform-origin: 62px 163px;
-    animation: roll 1.8s cubic-bezier(.35,0,.25,1);
-  }
-
-  .live .wheel.front {
-    transform-origin: 146px 149px;
-  }
-
-  .live .bus {
-    transform-origin: 100px 160px;
-    animation: ride 2.1s ease-in-out;
-  }
-
-  /* Skills: the lamp swings and the tools hop in turn */
-  .live .lamp {
-    transform-origin: 100px 0;
-    animation: swing-lamp 2s ease-in-out;
-  }
-
-  .live .tool {
-    animation: hop .6s calc(.1s + var(--i)*.16s) ease-in-out;
-  }
-
-  .live .badge {
-    transform-origin: 100px 163px;
-    animation: badge .7s .95s ease-in-out;
-  }
-
-  /* Contact: the phone buzzes and the messages come in */
-  .live .phone {
-    transform-origin: 98px 122px;
-    animation: buzz .9s linear;
-  }
-
-  .live .message {
-    transform-box: fill-box;
-    transform-origin: 20% 80%;
-    animation: message .35s calc(.35s + var(--i)*.32s) ease-out backwards;
-  }
-
-  .live .ring {
-    animation: ring .45s 3 ease-out;
-  }
-
-  .live .ring.outer {
-    animation-delay: .1s;
-  }
-
-  .live .star {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: twinkle .7s calc(var(--i)*.25s) ease-in-out;
-  }
+.fight > div:not(.hit) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
 }
 
-@keyframes nod {
-  20% { transform: rotate(-5deg) translateY(2px); }
-  50% { transform: rotate(4deg) translateY(-3px); }
-  75% { transform: rotate(-1.5deg); }
+.fight svg {
+  display: block;
+  width: 108px;
+  height: 72px;
+  min-height: 0;
 }
 
-@keyframes brows {
-  25%, 60% { transform: translateY(-4px); }
+.fight .under > div,
+.fight .over > div {
+  position: absolute;
+  left: -54px;
+  top: -36px;
 }
 
-@keyframes blink {
-  0%, 18%, 36%, 54%, 100% { transform: none; }
-  9%, 45% { transform: scaleY(.08); }
+.fight i {
+  position: absolute;
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
 }
 
-@keyframes spark {
-  0% { opacity: 1; transform: scale(0) rotate(-40deg); }
-  45% { opacity: 1; transform: scale(1.1); }
-  100% { opacity: 1; transform: scale(0) rotate(40deg); }
+.fight .ink i {
+  box-shadow: 0 0 0 5px var(--ink);
 }
 
-@keyframes type {
-  from { stroke-dasharray: 60; stroke-dashoffset: 60; }
-  to { stroke-dasharray: 60; stroke-dashoffset: 0; }
+/* each puff is shaded at the bottom right */
+.fight .paper i {
+  background: radial-gradient(circle at 38% 34%, #fff 52%, color-mix(in srgb, var(--tone) 34%, #fff) 53%);
 }
 
-@keyframes flutter {
-  25% { transform: rotate(7deg); }
-  55% { transform: rotate(-5deg); }
-  80% { transform: rotate(2deg); }
+.hit {
+  position: absolute;
+  z-index: 3;
+  font-size: 58px;
+  white-space: nowrap;
 }
 
-@keyframes steam {
-  0%, 100% { transform: none; opacity: 1; }
-  40% { transform: translateY(-9px); opacity: 0; }
-  41% { transform: translateY(6px); opacity: 0; }
+.cat .paw {
+  position: absolute;
+  right: -60px;
+  top: calc(50% - 58px);
+  width: 420px;
+  transform-origin: 100% 50%;
 }
 
-/* These three travel whole repeats, so the last frame matches the first */
-@keyframes road {
-  to { transform: translate(-360px,60px); }
+.cat svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
 }
 
-@keyframes skyline {
-  to { transform: translateX(-200px); }
+/* Experience: the bus follows the route as you scroll */
+#route-bus {
+  position: absolute;
+  z-index: 1;
+  left: -9px;
+  top: -32px;
+  width: 44px;
+  height: 72px;
 }
 
-@keyframes roll {
-  to { transform: rotate(4turn); }
-}
-
-@keyframes ride {
-  12% { transform: rotate(-1.4deg); }
-  28% { transform: translateY(-2px); }
-  42% { transform: translateY(1px); }
-  56% { transform: translateY(-2px) rotate(-.4deg); }
-  80% { transform: rotate(1.6deg); }
-  92% { transform: rotate(-.5deg); }
-}
-
-@keyframes swing-lamp {
-  15% { transform: rotate(9deg); }
-  38% { transform: rotate(-7deg); }
-  60% { transform: rotate(4deg); }
-  80% { transform: rotate(-1.5deg); }
-}
-
-@keyframes hop {
-  40% { transform: translateY(-17px); }
-  75% { transform: translateY(2px); }
-}
-
-@keyframes badge {
-  50% { transform: rotate(72deg) scale(1.25); }
-  100% { transform: rotate(144deg); }
-}
-
-@keyframes buzz {
-  0%, 36%, 50%, 86%, 100% { transform: none; }
-  6%, 18%, 30%, 56%, 68%, 80% { transform: rotate(-2.2deg); }
-  12%, 24%, 62%, 74% { transform: rotate(2.2deg); }
-}
-
-@keyframes message {
-  from { transform: scale(0); }
-  70% { transform: scale(1.12); }
-}
-
-@keyframes ring {
-  from { opacity: 0; }
-  60% { opacity: 1; }
-}
-
-@keyframes twinkle {
-  50% { transform: scale(.35) rotate(45deg); }
+@media (min-width: 860px) {
+  #route-bus {
+    left: 198px;
+  }
 }

@@ -28,8 +28,10 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 - Dots, burst lines and outlined stars fill the back. Far buildings fade towards the sky, and near ones are ink.
 
 ## Motion and sound
-- Swiping blows wind with one big sound word. Opening a card says Fwip. Nothing else shouts.
-- A card's drawing plays one short animation when you land on it, then holds still on the exact drawing. Nothing on a card loops.
+- Swiping blows wind with one big sound word. Opening a card says Fwip. The Notes API desk may shout too, because a fight needs a Bonk.
+- Every picture plays one short animation when you reach it, then holds still on the exact drawing. Nothing loops.
+- A movement is one curve from start to finish. It winds up, overshoots a little and settles, and parts go one after another, never all at once.
+- Hide a change behind an effect: the notes are sorted while the fight cloud covers them.
 - With reduced motion, things change without moving.
 - Music is calm and never starts before a click. It gets softer towards midnight.
 - The music, wind, paper and page turn are picked by ear and final. Don't change them.
