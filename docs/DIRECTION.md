@@ -31,6 +31,7 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 - Swiping blows wind with one big sound word. Opening a card says Fwip. Nothing else shouts.
 - With reduced motion, things change without moving.
 - Music is calm and never starts before a click. It gets softer towards midnight.
+- The music and card flick in `frontend/audio/` are approved. Don't change those files.
 
 ## The character
 Big round curly hair, squarish glasses, mustache and beard, hoodie. Seen from behind with a backpack on the home page, from the second card on. The first card is already a portrait. The character leans from the feet when the day moves, and nothing ever jumps.
