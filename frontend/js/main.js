@@ -137,6 +137,7 @@ function draw() {
 /* ---------- Moving between cards ---------- */
 
 function goTo(index, instantly = false) {
+  if (!instantly) hideHint();
   track.scrollTo({
     left: clamp(index, 0, LAST) * cardStep(),
     behavior: instantly || reducedMotion.matches ? 'instant' : 'smooth',
@@ -156,6 +157,12 @@ nav.addEventListener('click', event => {
   goTo(button.dataset.go ? current + Number(button.dataset.go) : Number(button.dataset.i));
 });
 
+// The hint has done its job once someone moves or opens a card.
+function hideHint() {
+  $('hint').classList.add('done');
+}
+track.addEventListener('touchmove', hideHint, { passive: true });
+
 // Touch scrolls on its own. This adds dragging with a mouse.
 let drag = null;
 let wasDragged = false;
@@ -172,6 +179,7 @@ addEventListener('pointermove', event => {
   if (Math.abs(moved) > 6) {
     wasDragged = true;
     track.classList.add('drag');
+    hideHint();
   }
   if (wasDragged) track.scrollLeft = drag.scroll - moved * 1.3;
 });
@@ -211,6 +219,8 @@ function showFromAddress() {
     draw();
     $('st').textContent = STOPS[index].name;
     $('body-in').innerHTML = STOPS[index].body;
+    hideHint();
+    if ($('demo-run')) setUpDemo();
     sheet.hidden = false;
     sheet.scrollTop = 0;
     $('home').inert = true;
@@ -220,6 +230,42 @@ function showFromAddress() {
     $('home').inert = false;
     cards[current].focus({ preventScroll: true });
   }
+}
+
+// Notes API demo: messy notes slide into a schedule, and back again.
+function setUpDemo() {
+  const list = $('demo-notes');
+  const button = $('demo-run');
+  let planned = false;
+
+  const minutesOf = note => {
+    const [, hour, minute, half] = note.time.match(/(\d+):(\d+) (AM|PM)/);
+    return (hour % 12 + (half === 'PM' ? 12 : 0)) * 60 + Number(minute);
+  };
+  const items = DEMO_NOTES.map(note => {
+    const item = document.createElement('li');
+    const time = document.createElement('b');
+    time.textContent = note.time;
+    item.append(time, note.text);
+    list.append(item);
+    return { item, minutes: minutesOf(note) };
+  });
+
+  button.addEventListener('click', () => {
+    planned = !planned;
+    const before = items.map(({ item }) => item.offsetTop);
+    const order = planned ? [...items].sort((a, b) => a.minutes - b.minutes) : items;
+
+    list.classList.toggle('planned', planned);
+    list.append(...order.map(({ item }) => item));
+    button.textContent = planned ? 'Mess it up again' : 'Plan my day';
+
+    if (reducedMotion.matches) return;
+    items.forEach(({ item }, i) => item.animate(
+      [{ transform: `translateY(${before[i] - item.offsetTop}px)` }, { transform: 'none' }],
+      { duration: 450, delay: i * 40, fill: 'backwards', easing: 'cubic-bezier(.3, 1.3, .5, 1)' },
+    ));
+  });
 }
 
 // Three slanted bands sweep across, and the screen changes behind them

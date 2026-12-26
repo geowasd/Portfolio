@@ -420,3 +420,77 @@ nav button:focus-visible {
 #st {
   outline: none;
 }
+
+/* first-visit hint */
+#hint {
+  position: relative;
+  align-self: center;
+  margin-top: 14px;
+  padding: 6px 16px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  transition: opacity .25s;
+}
+
+#hint.done {
+  opacity: 0;
+}
+
+/* Notes API demo */
+.demo {
+  margin: 16px 0 20px;
+  padding: 14px;
+  background: var(--sky);
+}
+
+.slab .demo ul {
+  position: relative;
+  margin: 0;
+}
+
+.slab .demo li {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding: 7px 12px;
+  border: 0;
+  background: #fff;
+}
+
+.demo li b {
+  display: none;
+  flex: none;
+  width: 72px;
+  font-weight: 900;
+}
+
+.demo .planned b {
+  display: block;
+}
+
+#demo-run {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 900;
+}
+
+#demo-run:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.demo p {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+@media (max-height: 560px) {
+  #hint {
+    display: none;
+  }
+}

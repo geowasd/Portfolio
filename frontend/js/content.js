@@ -8,6 +8,16 @@
 //   body     what shows when the card is opened
 //
 // Boxes with class "todo" are placeholders. Replace them before going live.
+
+// Sample notes for the Notes API demo, in the messy order they start in.
+const DEMO_NOTES = [
+  { text: 'gym if there\'s time', time: '5:30 PM' },
+  { text: 'finish lab report!!', time: '9:00 AM' },
+  { text: 'call mom', time: '7:00 PM' },
+  { text: 'fix login bug', time: '1:00 PM' },
+  { text: 'lunch', time: '12:00 PM' },
+];
+
 const STOPS = [
   {
     id: 'projects',
@@ -25,6 +35,11 @@ const STOPS = [
       <article class="slab">
         <h3 class="big">Notes API</h3>
         <p>Write down what's on your plate and get back a planned-out day.</p>
+        <div class="demo">
+          <ul id="demo-notes"></ul>
+          <button id="demo-run">Plan my day</button>
+          <p>A small demo with sample notes. The real one asks Gemini.</p>
+        </div>
         <h4>The accounts</h4>
         <p>People sign up and log in. Passwords are hashed with bcrypt, and a JWT keeps each session to 30 minutes.</p>
         <h4>The notes</h4>
