@@ -1,0 +1,49 @@
+# The look
+
+**One day over a mill city, told like a game menu.** Swiping the cards moves the clock from morning to midnight, and everything follows it.
+
+Inspired by the Persona games. Take the energy (tilted shapes, cut-out letters, bold flat color), never the characters, logos or layouts.
+
+## Promises
+- Everything reacts to the time of day: sky, clock, windows, water, music.
+- Every section is its own scene, not a stack of boxes.
+- Everything is drawn in code. No photos and no stock art.
+
+## Color
+Each stop has one sky color, set in `frontend/js/content.js`. The `tone`, `deep` and `pale` classes are shades of it.
+
+| Stop | Card | Color |
+| --- | --- | --- |
+| Morning | About | `#ffcf1a` |
+| Afternoon | Projects | `#ff8014` |
+| Sunset | Experience | `#e81c34` |
+| Night | Skills | `#682cd6` |
+| Midnight | Contact | `#163ee2` |
+
+Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is only for things that are lit.
+
+## Shape, type and depth
+- Shapes look cut from paper by hand: uneven edges, a second layer showing underneath.
+- Titles use Anybody, italic and heavy. Section titles are cut-out letters. Reading text uses Zen Kaku Gothic New.
+- Dots, burst lines and outlined stars fill the back. Far buildings fade towards the sky, and near ones are ink.
+
+## Motion and sound
+- Swiping blows wind with one big sound word. Opening a card says Fwip. Nothing else shouts.
+- With reduced motion, things change without moving.
+- Music is calm and never starts before a click. It gets softer towards midnight.
+
+## The character
+Big round curly hair, squarish glasses, mustache and beard, hoodie. Seen from behind with a backpack on the home page.
+
+## Never add
+- Spiky hair, or circles and rings for curls.
+- A nose ring.
+- Plain stretched boxes.
+- Windows lighting up in columns or rows. They come on at random.
+- The photo the character was drawn from.
+- A phone number or GPA.
+
+## Always keep
+- Cards in order: About, Projects, Experience, Skills, Contact.
+- Experience in time order, ending at a new grad role in 2028.
+- Only facts that are true in the code or the resume.

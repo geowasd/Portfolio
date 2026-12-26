@@ -165,10 +165,19 @@ track.addEventListener('scroll', () => {
   if (getProgress() === heading) heading = null; // arrived
 }, { passive: true });
 
+// A mouse wheel only goes up and down, so each turn moves one card.
+// Trackpads that swipe sideways scroll on their own.
+let wheelRest = 0;
+track.addEventListener('wheel', event => {
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || event.ctrlKey) return;
+  event.preventDefault();
+  if (event.timeStamp < wheelRest) return;
+  wheelRest = event.timeStamp + 350;
+  step(Math.sign(event.deltaY));
+}, { passive: false });
+
 // Moving by hand cancels the trip
-for (const type of ['pointerdown', 'wheel']) {
-  track.addEventListener(type, () => { heading = null; }, { passive: true });
-}
+track.addEventListener('pointerdown', () => { heading = null; });
 
 addEventListener('resize', () => {
   goTo(current, true);
@@ -225,13 +234,23 @@ addEventListener('pointercancel', endDrag);
 /* ---------- Sound ---------- */
 
 const soundButtons = document.querySelectorAll('.sound-button');
-soundButtons.forEach(button => button.addEventListener('click', () => {
+function switchSound() {
   const on = Sound.toggle();
+  try { localStorage.sound = on ? 'on' : 'off'; } catch { /* private browsing: just forget it */ }
   soundButtons.forEach(each => {
     each.classList.toggle('playing', on);
     each.querySelector('span').textContent = on ? 'Stop music' : 'Play music';
   });
-}));
+}
+soundButtons.forEach(button => button.addEventListener('click', switchSound));
+
+// Browsers need a click before any sound, so a returning visitor who left the
+// music on hears it from their first click.
+try {
+  if (localStorage.sound === 'on') addEventListener('click', event => {
+    if (!event.target.closest('.sound-button')) switchSound();
+  }, { once: true });
+} catch { /* no storage, no memory */ }
 
 /* ---------- Opening a section ---------- */
 
@@ -343,10 +362,8 @@ addEventListener('hashchange', () => {
 });
 
 addEventListener('keydown', event => {
-  if (!sheet.hidden) {
-    if (event.key === 'Escape') closeSection();
-    return;
-  }
+  if (event.key === 'Escape' && STOPS.some(stop => `#${stop.id}` === location.hash)) closeSection();
+  if (!sheet.hidden) return;
   const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   if (!direction) return;
   event.preventDefault();

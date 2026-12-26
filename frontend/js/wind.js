@@ -63,6 +63,7 @@ function gust(direction, text) {
 
 function shout(text) {
   const word = soundWord(text, 'shout');
+  document.querySelectorAll('.shout').forEach(old => old.remove()); // only one at a time
   document.getElementById('cut').append(word);
   word.animate([
     { transform: 'rotate(-14deg) scale(.3)', opacity: 0 },
