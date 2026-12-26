@@ -1,0 +1,144 @@
+/* Things that only exist while a picture moves: the fight cloud, the cat's paw and
+   the bus on the route. The moves themselves are in js/pictures.js and js/fight.js. */
+
+.fight,
+.cat {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.fight > div:not(.hit) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.fight svg {
+  display: block;
+  width: 108px;
+  height: 72px;
+  min-height: 0;
+}
+
+.fight .under > div,
+.fight .over > div {
+  position: absolute;
+  left: -54px;
+  top: -36px;
+}
+
+.fight i {
+  position: absolute;
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.fight .ink i {
+  box-shadow: 0 0 0 5px var(--ink);
+}
+
+/* each puff is shaded at the bottom right */
+.fight .paper i {
+  background: radial-gradient(circle at 38% 34%, #fff 52%, color-mix(in srgb, var(--tone) 34%, #fff) 53%);
+}
+
+.hit {
+  position: absolute;
+  z-index: 3;
+  font-size: 58px;
+  white-space: nowrap;
+}
+
+.cat .paw {
+  position: absolute;
+  right: -60px;
+  top: calc(50% - 58px);
+  width: 420px;
+  transform-origin: 100% 50%;
+}
+
+.cat svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+
+/* Experience: the bus follows the route as you scroll */
+#route-bus {
+  position: absolute;
+  z-index: 1;
+  left: -9px;
+  top: -32px;
+  width: 44px;
+  height: 72px;
+}
+
+@media (min-width: 860px) {
+  #route-bus {
+    left: 198px;
+  }
+}
+
+/* Opening a card: the character, the card he holds and the edge of the page he pulls up */
+#grab {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+}
+
+#grab > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+#grab-frame {
+  position: fixed;
+  z-index: 4;
+  left: 0;
+  top: 0;
+}
+
+#grab .held {
+  transform-origin: 50% 50%;
+}
+
+/* the torn picture has no frame of its own: the page under it does */
+#grab .tearing::before {
+  display: none;
+}
+
+#grab .he svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#grab .fold {
+  fill: none;
+  stroke: color-mix(in srgb, var(--tone) 45%, var(--ink));
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+#grab .crackle {
+  width: 190px;
+  height: 190px;
+  overflow: visible;
+}
+
+#grab .torn {
+  top: -34px;
+  width: 100%;
+  height: 36px;
+  background: #fff;
+}
