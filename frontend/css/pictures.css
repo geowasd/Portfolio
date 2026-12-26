@@ -85,105 +85,73 @@
   }
 }
 
-/* Opening a card: cracks, pieces, then the picture fills the screen */
-#crack {
+/* Opening a card: the character, the card he holds and the edge of the page he pulls up */
+#grab {
   position: fixed;
   inset: 0;
   z-index: 8;
   overflow: hidden;
-  cursor: pointer;
 }
 
-#crack > div {
+#grab > * {
   position: absolute;
-}
-
-/* a jagged star of the section's colour, big enough to cover the screen */
-#crack .flood {
-  left: calc(50% - 150vmax);
-  top: calc(50% - 150vmax);
-  width: 300vmax;
-  height: 300vmax;
-  background: var(--tone);
-  clip-path: polygon(50% 0, 57% 22%, 72% 5%, 70% 27%, 95% 20%, 78% 38%, 100% 50%, 78% 60%, 94% 80%, 70% 74%, 74% 96%, 57% 78%, 50% 100%, 42% 78%, 26% 95%, 30% 73%, 5% 80%, 22% 60%, 0 50%, 22% 39%, 6% 21%, 30% 27%, 27% 5%, 43% 22%);
-}
-
-#crack .burst {
-  opacity: .22;
-  background-position: 0 0;
-  -webkit-mask-image: none;
-  mask-image: none;
-  background: repeating-conic-gradient(from 8deg at 50% 50%, var(--ink) 0 1.2deg, transparent 1.2deg 7deg, var(--ink) 7deg 10deg, transparent 10deg 15deg, var(--ink) 15deg 15.6deg, transparent 15.6deg 24deg);
-}
-
-/* covers a phone, and on a wide screen stands in the middle like a cut-in */
-#crack .scene {
-  --tall: max(108vh, 140vw * 1.38);
-  left: calc(50% - var(--tall) / 1.38 / 2);
-  top: calc(50% - var(--tall) / 2);
-  width: calc(var(--tall) / 1.38);
-  height: var(--tall);
-  background: #fff;
-  clip-path: polygon(1% 0, 100% 1%, 98% 100%, 0 99%);
-}
-
-@media (min-aspect-ratio: 3 / 4) {
-  #crack .scene {
-    --tall: 124vh;
-  }
-}
-
-#crack .scene svg {
-  position: absolute;
-  inset: 10px;
-  width: calc(100% - 20px);
-  height: calc(100% - 20px);
-}
-
-#crack .piece {
-  position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
   will-change: transform;
 }
 
-#crack .cracks {
-  position: absolute;
+#grab .held {
+  transform-origin: 50% 50%;
+}
+
+#grab .he svg {
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
+}
+
+#grab .fold {
   fill: none;
-  stroke-linejoin: miter;
+  stroke: color-mix(in srgb, var(--tone) 45%, var(--ink));
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
-#crack .impact {
-  position: absolute;
+#grab .crackle {
+  width: 190px;
+  height: 190px;
   overflow: visible;
 }
 
-#crack .krak {
-  position: absolute;
+#grab .torn {
+  top: -34px;
+  width: 100%;
+  height: 36px;
+  background: #fff;
 }
 
-/* the name lands on the dark strip at the bottom of the picture */
-#crack .title {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 9%;
-  margin: 0;
-  text-align: center;
-  white-space: nowrap;
-  rotate: -4deg;
+/* The card's picture at the top of a section. On a wide screen it sits beside the title. */
+.portrait.hero {
+  width: 62%;
+  max-width: 300px;
+  margin: -10px 0 34px 16%;
+  rotate: 3deg;
 }
 
-#crack .title .sky {
-  background: color-mix(in srgb, var(--tone) 45%, #fff);
-}
+@media (min-width: 700px) {
+  /* room for the picture beside the longest title */
+  #sheet:has(.hero) h2 {
+    font-size: clamp(42px, min(11.6vw, 26vh), 128px);
+  }
 
-#crack .under {
-  stroke: var(--ink);
-  stroke-width: 9;
-}
-
-#crack .over {
-  stroke: #fff;
-  stroke-width: 4;
+  .portrait.hero {
+    position: absolute;
+    z-index: 0;
+    top: 64px;
+    right: 30px;
+    width: min(18vw, 200px);
+    margin: 0;
+    padding: 7px;
+  }
 }

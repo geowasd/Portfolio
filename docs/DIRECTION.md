@@ -28,8 +28,9 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 - Dots, burst lines and outlined stars fill the back. Far buildings fade towards the sky, and near ones are ink.
 
 ## Motion and sound
-- Swiping blows wind with one big sound word. Tapping a card says Krak. The Notes API desk may shout too, because a fight needs a Bonk.
-- Cards hold still until you tap one. Then it cracks at your finger, shatters, and its picture fills the screen and plays while its name drops in. A second tap skips it. Links and the back button go straight there.
+- Swiping blows wind with one big sound word. Tapping a card says Yoink. The Notes API desk may shout too, because a fight needs a Bonk.
+- Cards hold still until you tap one. Then the character leaps up, grabs it and yanks it, and the page comes up with it. He lets go, the card drops into its place on the page, and its picture plays there. It takes under a second. Links and the back button use the bands instead.
+- Every section shows its card's picture.
 - Pictures inside a section play one short animation when you reach them, then hold still on the exact drawing. Nothing loops.
 - The city is alive without being touched: a Lowell trolley crosses about every 15 seconds, also in the street under a section. Its lights come on in the evening, and it ruffles the character as it passes.
 - The card you are on has a torn white strip wiped onto its name. Only one card has it.

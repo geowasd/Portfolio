@@ -3,7 +3,7 @@
 // works out the colour, clock, sun and city from it.
 // STOPS comes from content.js, makeCity from city.js, gust and shout from wind.js,
 // Sound from sound.js, play and watchPictures from pictures.js, brawl and swat from fight.js,
-// makeLine from trolley.js, crackOpen from crack.js.
+// makeLine from trolley.js, grabCard from grab.js.
 
 const $ = id => document.getElementById(id);
 const track = $('track');
@@ -345,31 +345,34 @@ try {
 // The address decides what is open (#projects), so links and the back button work.
 const closeSection = () => { location.hash = 'city'; };
 
-let tapped = null; // the card that was just tapped, and where
-let show = null; // the crack and zoom while it is on screen
+let tapped = null; // the card that was just tapped
+let letGo = null; // ends the grab early
 
 track.addEventListener('click', event => {
   const card = event.target.closest('.card');
   if (!card || wasDragged) return;
   const index = Number(card.dataset.i);
   if (index !== current) return goTo(index);
-  tapped = { card, x: event.clientX, y: event.clientY };
+  tapped = card;
   location.hash = STOPS[index].id;
 });
 
-function showFromAddress() {
+function showFromAddress(grabbed = false) {
   const index = STOPS.findIndex(stop => `#${stop.id}` === location.hash);
-  const sawPicture = Boolean(show); // it just played full screen
-  show?.remove();
-  show = null;
 
   if (index >= 0) {
     goTo(index, true);
     draw();
     cutOut($('st'), STOPS[index].name);
     $('body-in').innerHTML = STOPS[index].body;
-    const portrait = document.querySelector('.portrait');
-    if (portrait) portrait.innerHTML = `<svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${STOPS[index].art}</svg>`;
+    // Every section shows its card's picture. Some have a place for it in their text.
+    let portrait = document.querySelector('.portrait');
+    if (!portrait) {
+      portrait = document.createElement('div');
+      portrait.className = 'portrait hero in-turn';
+      $('body-in').prepend(portrait);
+    }
+    portrait.innerHTML = `<svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${STOPS[index].art}</svg>`;
     hideHint();
     sheet.hidden = false;
     sheet.scrollTop = 0;
@@ -378,8 +381,8 @@ function showFromAddress() {
     if (route) setUpRoute(route);
     lightStreet(index === LAST ? 1 : (index - 0.4) / 3.2);
     $('end').style.setProperty('--glow', clamp(index - 1, 0, 1));
-    slideIn();
-    watchPictures(sheet, sawPicture);
+    slideIn(grabbed);
+    watchPictures(sheet, grabbed && portrait);
     $('home').inert = true;
     $('st').focus({ preventScroll: true });
   } else if (!sheet.hidden) {
@@ -492,20 +495,21 @@ function setUpRoute(route) {
 }
 
 // Pieces of a section slide in from alternating sides
-function slideIn() {
+function slideIn(grabbed) {
   if (reducedMotion.matches) return;
+  const wait = grabbed ? PULL + 30 : 0; // the page is still on its way up
   document.querySelectorAll('#st i').forEach((letter, i) => letter.animate(
     [{ transform: `translateY(${i % 2 ? 80 : -80}px) rotate(${i % 2 ? 40 : -40}deg)`, opacity: 0 }, {}],
-    { duration: 380, delay: 200 + i * 35, fill: 'backwards', easing: 'cubic-bezier(.2, 1.5, .4, 1)' },
+    { duration: 380, delay: wait + 200 + i * 35, fill: 'backwards', easing: 'cubic-bezier(.2, 1.5, .4, 1)' },
   ));
   // Chat messages pop up one by one, from the side of whoever wrote them
   document.querySelectorAll('.bubble').forEach((bubble, i) => {
     bubble.style.transformOrigin = bubble.matches('.mine') ? '100% 60%' : '0% 60%';
-    bubble.animate(sample(28, t => ({ transform: `scale(${spring(t)})` })), { duration: 700, delay: 380 + i * 170, fill: 'backwards' });
+    bubble.animate(sample(28, t => ({ transform: `scale(${spring(t)})` })), { duration: 700, delay: wait + 380 + i * 170, fill: 'backwards' });
   });
-  document.querySelectorAll('#body-in .in-turn:not(.bubble)').forEach((piece, i) => piece.animate(
+  document.querySelectorAll(`#body-in .in-turn:not(.bubble${grabbed ? ', .portrait' : ''})`).forEach((piece, i) => piece.animate(
     [{ transform: `translateX(${i % 2 ? 60 : -60}px) rotate(${i % 2 ? 2 : -2}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
-    { duration: 420, delay: 180 + Math.min(i, 6) * 70, fill: 'backwards', easing: 'cubic-bezier(.2, .9, .3, 1)' },
+    { duration: 420, delay: wait + 180 + Math.min(i, 6) * 70, fill: 'backwards', easing: 'cubic-bezier(.2, .9, .3, 1)' },
   ));
 }
 
@@ -531,24 +535,23 @@ function cutTo(change, word) {
 
 $('back').addEventListener('click', closeSection);
 addEventListener('hashchange', () => {
-  const tap = tapped;
+  const card = tapped;
   tapped = null;
-  // Leaving in the middle of the crack goes straight to the new address
-  show?.remove();
-  show = null;
-  if (!tap || reducedMotion.matches) {
+  letGo?.(); // leaving halfway: everything goes back to its place first
+  letGo = null;
+  if (!card || reducedMotion.matches) {
     Sound.play('card');
     return cutTo(showFromAddress, STOPS.some(stop => `#${stop.id}` === location.hash) ? 'Fwip!' : 'Swish!');
   }
-  const mine = show = crackOpen(tap.card, tap.x, tap.y, STOPS[tap.card.dataset.i]);
-  setTimeout(() => { if (show === mine) Sound.play('card'); }, HIT); // the page turns as it bursts
-  show.done.then(() => { if (show === mine) cutTo(showFromAddress); });
+  showFromAddress(true);
+  letGo = grabCard(card, document.querySelector('.portrait'), STOPS[card.dataset.i]);
+  const mine = letGo;
+  setTimeout(() => { if (letGo === mine) Sound.play('card'); }, PULL);
 });
 
 addEventListener('keydown', event => {
-  if (show && ['Enter', ' '].includes(event.key)) { event.preventDefault(); show.skip(); }
   if (event.key === 'Escape' && STOPS.some(stop => `#${stop.id}` === location.hash)) closeSection();
-  if (!sheet.hidden || show) return;
+  if (!sheet.hidden) return;
   const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   if (!direction) return;
   event.preventDefault();

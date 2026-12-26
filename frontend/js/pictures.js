@@ -130,8 +130,8 @@ function play(picture, delay = 0) {
 const PICTURES = '.portrait, .picture, .threads li';
 let watcher = null;
 
-// The card's own picture stays still when it has just played on the way in
-function watchPictures(sheet, sawPicture) {
+// `landing` is a picture that something else will play
+function watchPictures(sheet, landing) {
   watcher?.disconnect();
   let delay = 500; // the first ones wait for the section to finish sliding in
   watcher = new IntersectionObserver(entries => {
@@ -139,6 +139,6 @@ function watchPictures(sheet, sawPicture) {
     delay = 0;
   }, { root: sheet, threshold: 0.55 });
   sheet.querySelectorAll(PICTURES).forEach(picture => {
-    if (!sawPicture || !picture.matches('.portrait')) watcher.observe(picture);
+    if (picture !== landing) watcher.observe(picture);
   });
 }
