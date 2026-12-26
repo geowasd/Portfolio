@@ -241,7 +241,7 @@ function showFromAddress() {
     cutOut($('st'), STOPS[index].name);
     $('body-in').innerHTML = STOPS[index].body;
     const portrait = document.querySelector('.portrait');
-    if (portrait) portrait.innerHTML = `<svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${STOPS[index].art}</svg>`;
+    if (portrait) portrait.innerHTML = `<svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${STOPS[index].art}</svg>`;
     hideHint();
     if ($('demo-run')) setUpDemo();
     sheet.hidden = false;

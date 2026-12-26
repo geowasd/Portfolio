@@ -456,6 +456,10 @@ header {
   stroke-linecap: round;
 }
 
+.sheen.fine {
+  stroke-width: 2;
+}
+
 .card .big {
   position: absolute;
   left: 0;
