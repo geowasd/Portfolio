@@ -130,28 +130,3 @@
   height: 36px;
   background: #fff;
 }
-
-/* The card's picture at the top of a section. On a wide screen it sits beside the title. */
-.portrait.hero {
-  width: 62%;
-  max-width: 300px;
-  margin: -10px 0 34px 16%;
-  rotate: 3deg;
-}
-
-@media (min-width: 700px) {
-  /* room for the picture beside the longest title */
-  #sheet:has(.hero) h2 {
-    font-size: clamp(42px, min(11.6vw, 26vh), 128px);
-  }
-
-  .portrait.hero {
-    position: absolute;
-    z-index: 0;
-    top: 64px;
-    right: 30px;
-    width: min(18vw, 200px);
-    margin: 0;
-    padding: 7px;
-  }
-}

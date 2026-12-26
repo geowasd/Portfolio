@@ -1,6 +1,9 @@
-// Opening a card. The character leaps up, grabs the card and yanks it, and the page
-// comes up with it. He lets go at the top, and the card drops into its place on the
-// page. grabCard() moves things only while it runs: afterwards the page is as it was.
+// Opening a card. The character leaps up and grabs it, and then one of two things:
+// - Most cards he pulls right at you, until the picture fills the screen and you go
+//   through it into the page.
+// - When the page has a place for the card's picture (About, Contact), he yanks the
+//   card up and the page comes up with it. He lets go and the card drops into place.
+// grabCard() moves things only while it runs: afterwards the page is as it was.
 //
 // Everything follows one clock, in milliseconds. To change the pace, change these.
 const GRAB = 210; // his hand closes on the card
@@ -37,36 +40,72 @@ function leaper() {
 const CRACKLE = 'M0 -70L7 -22L30 -58L22 -20L68 -34L28 -6L74 12L26 12L48 52L14 24L8 72L-8 24L-44 56L-24 14L-74 18L-28 -4L-66 -36L-20 -20L-26 -60L-6 -24Z';
 const TORN = Array.from({ length: 41 }, (_, i) => `${i * 2.5}% ${[34, 8, 26, 0, 40, 14][i % 6]}%`).join(', ');
 
-// card: the card on the home page. slot: where its picture lives on the open page.
+// card: the card on the home page. slot: where its picture lives on the open page, or null.
 function grabCard(card, slot, { name, art }) {
   const home = card.getBoundingClientRect();
-  const place = slot.getBoundingClientRect();
-  const slotTilt = parseFloat(getComputedStyle(slot).rotate) || 0;
-  const w = slot.offsetWidth, h = w * 1.38; // drawn at its final size, so it ends sharp
   const u = document.getElementById('geo').clientHeight / 330; // one unit of the figure
   const standing = document.getElementById('geo').getBoundingClientRect();
   const W = innerWidth, H = innerHeight;
+  // Big enough that the picture alone, without its frame, covers the screen
+  const cover = 1.05 * Math.max(W / 0.84, H / 0.99);
+  // Drawn close to the size it ends at, so it stays sharp
+  const w = slot ? slot.offsetWidth : cover / 1.6;
+  const h = w * 1.38;
 
   const start = { x: home.left + home.width / 2, y: home.top + home.height / 2, size: card.offsetWidth / w };
-  // A card's paper leans a little to the right and has a thinner frame than the picture
-  const end = { x: place.left + place.width / 2, y: place.top + place.height / 2 + (h - slot.offsetHeight) / 2 - h * 0.012, turn: slotTilt - 1, size: 0.96 };
-  const top = Math.min(start.y, end.y) - H * 0.4;
 
   /* Where the card is at a moment */
-  function cardAt(ms) {
-    const weight = bump(span(ms, GRAB, PULL + 70)); // it sags when he hangs on to it
-    const up = Math.sin(span(ms, PULL, APEX) * Math.PI / 2);
-    const down = span(ms, APEX, LAND);
-    const fall = down * down * (3 - 2 * down);
-    const across = ease(span(ms, PULL, LAND));
-    const thud = Math.sin(span(ms, LAND, OVER) * Math.PI);
-    return {
-      x: mix(start.x, end.x, across),
-      y: mix(mix(start.y, top, up), end.y, fall) + weight * 16,
-      turn: mix(-5, end.turn, across) + weight * 5 - 13 * Math.sin(Math.PI * span(ms, PULL, LAND)),
-      size: mix(start.size, end.size, across) + 0.16 * bump(span(ms, PULL, LAND)) - 0.025 * thud,
+  const weightAt = ms => bump(span(ms, GRAB, PULL + 70)); // it sags when he hangs on to it
+
+  function dropIn() {
+    const place = slot.getBoundingClientRect();
+    // A card's paper leans a little to the right and has a thinner frame than the picture
+    const end = { x: place.left + place.width / 2, y: place.top + place.height / 2 + (h - slot.offsetHeight) / 2 - h * 0.012, turn: -1, size: 0.96 };
+    const top = Math.min(start.y, end.y) - H * 0.4;
+    return ms => {
+      const up = Math.sin(span(ms, PULL, APEX) * Math.PI / 2);
+      const down = span(ms, APEX, LAND);
+      const fall = down * down * (3 - 2 * down);
+      const across = ease(span(ms, PULL, LAND));
+      const thud = Math.sin(span(ms, LAND, OVER) * Math.PI);
+      return {
+        x: mix(start.x, end.x, across),
+        y: mix(mix(start.y, top, up), end.y, fall) + weightAt(ms) * 16,
+        turn: mix(-5, end.turn, across) + weightAt(ms) * 5 - 13 * Math.sin(Math.PI * span(ms, PULL, LAND)),
+        size: mix(start.size, end.size, across) + 0.16 * bump(span(ms, PULL, LAND)) - 0.025 * thud,
+      };
     };
   }
+
+  function zoomIn() {
+    const last = cover * 1.4 / w;
+    return ms => {
+      const near = ease(span(ms, PULL - 30, OVER + 60));
+      const size = start.size * (last / start.size) ** near; // grows by the same share every moment
+      const middle = ease(span(ms, PULL - 30, OVER - 190));
+      return {
+        x: mix(start.x, W / 2, middle),
+        // the middle of the picture sits a bit above the middle of the card
+        y: mix(start.y, H / 2, middle) + h * size * 0.08 * middle - H * 0.1 * bump(span(ms, PULL, OVER - 190)) + weightAt(ms) * 16,
+        turn: -5 * (1 - middle) + weightAt(ms) * 5 - 8 * bump(span(ms, PULL, OVER - 150)),
+        size,
+      };
+    };
+  }
+
+  const cardAt = slot ? dropIn() : zoomIn();
+  // The moment the picture covers the whole screen, and the page can be put behind it
+  const covers = ms => {
+    const { x, y, turn, size } = cardAt(ms);
+    const angle = -turn * Math.PI / 180;
+    return [[0, 0], [W, 0], [0, H], [W, H]].every(([px, py]) => {
+      const dx = (px - x) / size, dy = (py - y) / size;
+      return Math.abs(dx * Math.cos(angle) - dy * Math.sin(angle)) < w * 0.42 && Math.abs(dx * Math.sin(angle) + dy * Math.cos(angle)) < h * 0.455;
+    });
+  };
+  let covered = PULL;
+  while (!slot && covered < OVER - 60 && !covers(covered)) covered += 5;
+
   // The spot on its top edge that he holds
   function gripAt(ms) {
     const { x, y, turn, size } = cardAt(ms);
@@ -77,6 +116,8 @@ function grabCard(card, slot, { name, art }) {
   /* Where his fist is, and how he hangs from it */
   const rest = { x: standing.left + 17 * u, y: standing.top - 14 * u };
   const grown = 1.3;
+  const sharp = slot ? 1.3 : 2.4; // drawn this much bigger, so growing doesn't blur him
+  const v = u * sharp;
   function heAt(ms) {
     if (ms < GRAB) {
       const t = ms / GRAB;
@@ -85,6 +126,12 @@ function grabCard(card, slot, { name, art }) {
       return { x: mix(rest.x, grip.x, go), y: mix(rest.y, grip.y, go) - H * 0.05 * Math.sin(Math.PI * t), turn: mix(24, -8, go), size: mix(1, grown, go) };
     }
     const swing = -8 + 22 * ease(span(ms, GRAB, APEX));
+    if (!slot) {
+      // Pulling it at you, he grows with the card, then swings off past your shoulder
+      const off = span(ms, APEX - 40, OVER - 110) ** 2;
+      const grip = gripAt(ms);
+      return { x: grip.x + W * 1.1 * off, y: grip.y - H * 1.1 * off, turn: swing + 40 * off, size: grown * (cardAt(ms).size / start.size) ** 0.8 };
+    }
     if (ms <= APEX) return { ...gripAt(ms), turn: swing, size: grown };
     const free = (ms - APEX) / (OVER - APEX);
     const last = gripAt(APEX);
@@ -96,10 +143,10 @@ function grabCard(card, slot, { name, art }) {
   stage.setAttribute('aria-hidden', 'true');
   stage.style.setProperty('--tone', card.style.getPropertyValue('--tone'));
   stage.innerHTML = `
-    <div class="torn" style="clip-path:polygon(0 100%, ${TORN}, 100% 100%)"></div>
+    ${slot ? `<div class="torn" style="clip-path:polygon(0 100%, ${TORN}, 100% 100%)"></div>` : ''}
     <div class="held card chosen" style="--card:${w}px"><div><svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMid slice">${art}</svg><span class="big" data-name="${name}">${name}</span></div></div>
     <svg class="crackle" viewBox="-80 -80 160 160"><path d="${CRACKLE}" stroke="#0a0608" stroke-width="12"/><path d="${CRACKLE}" fill="#fff"/></svg>
-    ${['ghost', 'ghost', ''].map((kind, i) => `<div class="he ${kind}" style="width:${200 * u}px;height:${360 * u}px;transform-origin:${43 * u}px ${30 * u}px">${kind ? leapSvg(`<g class="${i ? 'pale' : 'paper'}"><g>${document.getElementById('curls').firstElementChild.outerHTML}</g>${LEAP_BODY}</g>`) : leaper()}</div>`).join('')}`;
+    ${['ghost', 'ghost', ''].map((kind, i) => `<div class="he ${kind}" style="width:${200 * v}px;height:${360 * v}px;transform-origin:${43 * v}px ${30 * v}px">${kind ? leapSvg(`<g class="${i ? 'pale' : 'paper'}"><g>${document.getElementById('curls').firstElementChild.outerHTML}</g>${LEAP_BODY}</g>`) : leaper()}</div>`).join('')}`;
   const word = soundWord('Yoink!', 'yoink');
   word.style.fontSize = `${card.offsetWidth * 0.35}px`;
   stage.append(word);
@@ -109,7 +156,8 @@ function grabCard(card, slot, { name, art }) {
     runs.push(element.animate(sample(Math.round(OVER / 12), t => pose(t * OVER)), { duration: OVER, fill: 'both' }));
   };
   document.body.append(stage);
-  card.style.visibility = slot.style.visibility = 'hidden';
+  card.style.visibility = 'hidden';
+  if (slot) slot.style.visibility = 'hidden';
   document.getElementById('geo').style.visibility = 'hidden';
 
   const held = stage.querySelector('.held');
@@ -117,12 +165,9 @@ function grabCard(card, slot, { name, art }) {
     const { x, y, turn, size } = cardAt(ms);
     return { transform: `translate(${x - w / 2}px, ${y - h / 2}px) rotate(${turn}deg) scale(${size})` };
   });
-  // Its name stays on the way up and is gone when it lands, because the page has a title
-  runs.push(held.querySelector('.big').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: LAND - 170, fill: 'both' }));
-
   stage.querySelectorAll('.he').forEach((he, i) => run(he, ms => {
     const { x, y, turn, size } = heAt(Math.max(0, ms - (2 - i) * 34)); // the ghosts are a little behind
-    return { transform: `translate(${x - 43 * u}px, ${y - 30 * u}px) rotate(${turn}deg) scale(${size})` };
+    return { transform: `translate(${x - 43 * v}px, ${y - 30 * v}px) rotate(${turn}deg) scale(${size / sharp})` };
   }));
 
   const spark = gripAt(GRAB);
@@ -136,23 +181,30 @@ function grabCard(card, slot, { name, art }) {
     return { transform: `translate(${start.x}px, ${start.y + card.offsetHeight * 0.12 - H * 1.2 * gone * gone}px) translate(-50%, -50%) rotate(${-9 - 12 * gone}deg) scale(${t && spring(t)})` };
   });
 
-  // The page comes up with the card, torn edge first
-  const pageAt = ms => (1 - ease(span(ms, PULL - 20, APEX + 90))) * 100;
-  run(sheet, ms => ({ transform: `translateY(${pageAt(ms)}%)` }));
-  run(stage.querySelector('.torn'), ms => ({ transform: `translateY(${pageAt(ms) / 100 * (H + 40)}px)` }));
-
-  // Landed: swap the held card for the real picture, which starts to play
   // These wait on the same clock as the motion, so a slow phone can't cut it short
   const at = (ms, then) => {
     const timer = stage.animate(null, { duration: ms });
     timer.onfinish = then;
     runs.push(timer);
   };
-  at(LAND, () => {
-    slot.style.visibility = '';
-    play(slot);
-    runs.push(held.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OVER - LAND, fill: 'both' }));
-  });
+  if (slot) {
+    // The page comes up with the card, torn edge first
+    const pageAt = ms => 1 - ease(span(ms, PULL - 20, APEX + 90));
+    run(sheet, ms => ({ transform: `translateY(${pageAt(ms) * 100}%)` }));
+    run(stage.querySelector('.torn'), ms => ({ transform: `translateY(${pageAt(ms) * (H + 40)}px)` }));
+    // The card's name stays on the way up and is gone when it lands, because the page has a title
+    runs.push(held.querySelector('.big').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: LAND - 170, fill: 'both' }));
+    // Landed: swap the held card for the real picture, which starts to play
+    at(LAND, () => {
+      slot.style.visibility = '';
+      play(slot);
+      runs.push(held.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OVER - LAND, fill: 'both' }));
+    });
+  } else {
+    // The page waits behind the picture and settles as the picture clears
+    run(sheet, ms => ({ opacity: ms >= covered ? 1 : 0, transform: `scale(${1 - 0.1 * (1 - span(ms, covered, OVER)) ** 3})` }));
+    runs.push(held.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OVER - covered - 20, delay: covered + 20, fill: 'both', easing: 'ease-in-out' }));
+  }
 
   let ended = false;
   const finish = () => {
@@ -160,7 +212,8 @@ function grabCard(card, slot, { name, art }) {
     ended = true;
     runs.forEach(motion => motion.cancel());
     stage.remove();
-    card.style.visibility = slot.style.visibility = document.getElementById('geo').style.visibility = '';
+    card.style.visibility = document.getElementById('geo').style.visibility = '';
+    if (slot) slot.style.visibility = '';
   };
   at(OVER, finish);
   return finish;

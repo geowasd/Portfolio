@@ -130,10 +130,6 @@ function draw() {
   $('mid').style.transform = `translateX(${progress * -13}px)`;
   $('near').style.transform = `translateX(${progress * -26}px)`;
 
-  // The first card is already a portrait, so the character waits off screen
-  // and comes in as the day starts moving
-  const arrival = clamp((progress - 0.1) / 0.8, 0, 1);
-  $('geo').style.transform = `translateX(${(1 - arrival * arrival * (3 - 2 * arrival)) * 130}%)`;
   lean(progress);
 
   // Cards tilt and shrink away from the middle
@@ -215,7 +211,7 @@ function sendTrolley() {
   // Its wind ruffles the character as it goes by
   const { left, width } = $('geo').getBoundingClientRect();
   rideHome({ at: left + width / 2, passing: direction => {
-    if (sheet.hidden && current > 0) {
+    if (sheet.hidden) {
       body.push += direction * 24;
       startSwing();
     }
@@ -365,14 +361,8 @@ function showFromAddress(grabbed = false) {
     draw();
     cutOut($('st'), STOPS[index].name);
     $('body-in').innerHTML = STOPS[index].body;
-    // Every section shows its card's picture. Some have a place for it in their text.
-    let portrait = document.querySelector('.portrait');
-    if (!portrait) {
-      portrait = document.createElement('div');
-      portrait.className = 'portrait hero in-turn';
-      $('body-in').prepend(portrait);
-    }
-    portrait.innerHTML = `<svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${STOPS[index].art}</svg>`;
+    const portrait = document.querySelector('.portrait');
+    if (portrait) portrait.innerHTML = `<svg viewBox="0 0 200 276" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${STOPS[index].art}</svg>`;
     hideHint();
     sheet.hidden = false;
     sheet.scrollTop = 0;
@@ -497,7 +487,7 @@ function setUpRoute(route) {
 // Pieces of a section slide in from alternating sides
 function slideIn(grabbed) {
   if (reducedMotion.matches) return;
-  const wait = grabbed ? PULL + 30 : 0; // the page is still on its way up
+  const wait = grabbed ? PULL + (document.querySelector('.portrait') ? 30 : 110) : 0; // the page is still on its way up
   document.querySelectorAll('#st i').forEach((letter, i) => letter.animate(
     [{ transform: `translateY(${i % 2 ? 80 : -80}px) rotate(${i % 2 ? 40 : -40}deg)`, opacity: 0 }, {}],
     { duration: 380, delay: wait + 200 + i * 35, fill: 'backwards', easing: 'cubic-bezier(.2, 1.5, .4, 1)' },

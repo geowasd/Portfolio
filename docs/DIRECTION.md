@@ -29,8 +29,7 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 
 ## Motion and sound
 - Swiping blows wind with one big sound word. Tapping a card says Yoink. The Notes API desk may shout too, because a fight needs a Bonk.
-- Cards hold still until you tap one. Then the character leaps up, grabs it and yanks it, and the page comes up with it. He lets go, the card drops into its place on the page, and its picture plays there. It takes under a second. Links and the back button use the bands instead.
-- Every section shows its card's picture.
+- Cards hold still until you tap one. Then the character leaps up, grabs it and pulls it right at you, until the picture fills the screen and becomes the page. On About and Contact, which show the card's picture, he pulls the page up instead and the card drops into its place and plays. It takes under a second. Links and the back button use the bands instead.
 - Pictures inside a section play one short animation when you reach them, then hold still on the exact drawing. Nothing loops.
 - The city is alive without being touched: a Lowell trolley crosses about every 15 seconds, also in the street under a section. Its lights come on in the evening, and it ruffles the character as it passes.
 - The card you are on has a torn white strip wiped onto its name. Only one card has it.
@@ -42,7 +41,7 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 - The music, wind, paper and page turn are picked by ear and final. Don't change them.
 
 ## The character
-Big round curly hair, squarish glasses, mustache and beard, hoodie. Seen from behind with a backpack on the home page, from the second card on. The first card is already a portrait. The character leans from the feet when the day moves, and nothing ever jumps.
+Big round curly hair, squarish glasses, mustache and beard, hoodie. Seen from behind with a backpack on the home page, on every card. The character leans from the feet when the day moves, and nothing ever jumps.
 
 ## Never add
 - Spiky hair, or circles and rings for curls.
