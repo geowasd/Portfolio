@@ -49,14 +49,15 @@ const STOPS = [
       </article>
       <article class="slab dark">
         <h3 class="big">Livlis</h3>
-        <p>Helps Whatnot sellers know who is buying while a stream is still live.</p>
+        <p>Helps Whatnot sellers know who is buying while a stream is still live. In development.</p>
         <h4>The live view</h4>
-        <p>The Claude API turns activity into buyer profiles, brand affinity scores and purchase predictions.</p>
+        <p>Ranks buyers during a stream by what they've spent that session, next to their lifetime total and favorite brands.</p>
+        <h4>The import</h4>
+        <p>Sellers upload an order export, and an AI model turns messy rows into clean purchases.</p>
         <h4>The backend</h4>
-        <p>FastAPI and PostgreSQL, with TimescaleDB for data over time and Redis for live sessions.</p>
-        <h4>The seller tools</h4>
-        <p>Sellers set their own VIP threshold, and AI parsing reads orders from a CSV.</p>
-        <p class="tags">FastAPI, PostgreSQL, TimescaleDB, Redis, Next.js, Claude API</p>
+        <p>A FastAPI service with a relational database of sellers, buyers, streams, purchases and brands.</p>
+        <p class="tags">Python, FastAPI, SQLAlchemy, PostgreSQL, Next.js, Llama</p>
+        <a href="https://geowasd.github.io/livlis-demo/">See the design demo</a>
       </article>
       <article class="slab">
         <h3 class="big">Customer health pipeline</h3>
@@ -66,6 +67,7 @@ const STOPS = [
         <h4>The score</h4>
         <p>A weighted model looks at failed payments, open tickets and account status, and a Plotly dashboard shows who is at risk.</p>
         <p class="tags">Python, pandas, Plotly</p>
+        <a href="https://github.com/geowasd/autura-data-demo">See the code on GitHub</a>
       </article>
       <article class="slab dark">
         <h3 class="big">This site</h3>
