@@ -279,59 +279,92 @@ h1,h2,h3,p,ul {
   pointer-events: none;
 }
 
-/* Turns the music and sound effects on. The bars move while it plays. */
-.sound-button {
+/* Two switches, music and sound effects. Black and crossed out is off, white is on. */
+.sound-tray {
   position: absolute;
   z-index: 3;
   right: 0;
   top: 100px;
   display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  padding: 0 16px 0 22px;
   background: var(--ink);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 900;
   clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
 }
 
-#sheet .sound-button {
+#sheet .sound-tray {
   top: 14px;
 }
 
-.sound-button span {
-  margin-left: 6px;
+.sound-tray button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px 0 20px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
 }
 
-.sound-button i {
+.sound-tray button:first-child {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.sound-tray button + button {
+  margin-left: -7px; /* leaves a thin slanted line between the two */
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.sound-tray span {
+  position: relative;
+  z-index: 0;
+}
+
+.sound-tray i + span {
+  margin-left: 5px;
+}
+
+.sound-tray span::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(50% - 1px) -5px auto;
+  height: 4px;
+  background: color-mix(in srgb, var(--sky) 70%, #fff);
+  rotate: -8deg;
+  transition: scale .15s;
+}
+
+.sound-tray i {
   width: 4px;
   height: 18px;
   background: #fff;
   transform: scaleY(.25);
 }
 
-.sound-button.playing {
+.sound-tray [aria-pressed="true"] {
   background: #fff;
   color: var(--ink);
 }
 
-.sound-button.playing i {
+.sound-tray [aria-pressed="true"] span::after {
+  scale: 0 1;
+}
+
+.sound-tray [aria-pressed="true"] i {
   background: var(--ink);
   transform: scaleY(.7);
   animation: play .9s ease-in-out infinite alternate;
 }
 
-.sound-button i:nth-child(2) {
+.sound-tray i:nth-child(2) {
   animation-delay: -.4s !important;
 }
 
-.sound-button i:nth-child(3) {
+.sound-tray i:nth-child(3) {
   animation-delay: -.7s !important;
 }
 
-.sound-button:focus-visible {
+.sound-tray button:focus-visible {
   box-shadow: inset 0 0 0 4px var(--sky);
 }
 
@@ -341,7 +374,7 @@ h1,h2,h3,p,ul {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sound-button i {
+  .sound-tray i {
     animation: none !important;
   }
 }
@@ -1337,7 +1370,7 @@ nav button:focus-visible {
 /* What you press moves, so touch gets an answer too */
 nav button:active span,
 nav button:active svg,
-.sound-button:active,
+.sound-tray button:active span,
 #back:active,
 #demo-run:active,
 .bubble.link:active {
@@ -1372,7 +1405,7 @@ nav button:active svg,
 }
 
 @media (max-height: 560px) and (min-width: 560px) {
-  #home .sound-button {
+  #home .sound-tray {
     top: 14px;
     right: 116px;
   }
@@ -1383,8 +1416,16 @@ nav button:active svg,
 }
 
 @media (max-width: 360px) {
-  #home .sound-button {
+  #home .sound-tray {
     top: 146px;
+  }
+
+  .sound-tray i {
+    display: none;
+  }
+
+  .sound-tray i + span {
+    margin-left: 0;
   }
 }
 

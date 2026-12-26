@@ -317,24 +317,35 @@ addEventListener('pointercancel', endDrag);
 
 /* ---------- Sound ---------- */
 
-const soundButtons = document.querySelectorAll('.sound-button');
-function switchSound() {
-  const on = Sound.toggle();
-  try { localStorage.sound = on ? 'on' : 'off'; } catch { /* private browsing: just forget it */ }
-  soundButtons.forEach(each => {
-    each.classList.toggle('playing', on);
-    each.querySelector('span').textContent = on ? 'Stop music' : 'Play music';
-  });
-}
-soundButtons.forEach(button => button.addEventListener('click', switchSound));
+const soundButtons = [...document.querySelectorAll('.sound-tray button')];
 
-// Browsers need a click before any sound, so a returning visitor who left the
-// music on hears it from their first click.
-try {
-  if (localStorage.sound === 'on') addEventListener('click', event => {
-    if (!event.target.closest('.sound-button')) switchSound();
-  }, { once: true });
-} catch { /* no storage, no memory */ }
+function remembered(kind) {
+  try { return localStorage[kind]; } catch { return undefined; } // private browsing
+}
+
+function setSound(kind, on) {
+  Sound.set(kind, on);
+  try { localStorage[kind] = on ? 'on' : 'off'; } catch { /* private browsing: just forget it */ }
+  soundButtons.filter(button => button.dataset.sound === kind)
+    .forEach(button => button.setAttribute('aria-pressed', on));
+}
+
+soundButtons.forEach(button => button.addEventListener('click', () => {
+  const kind = button.dataset.sound;
+  const on = !Sound.isOn(kind);
+  setSound(kind, on);
+  // The first time the music goes on, the effects join in. After that, each keeps its own setting.
+  if (kind === 'music' && on && !remembered('effects')) setSound('effects', true);
+}));
+
+// Browsers need a click before any sound, so a returning visitor hears what
+// they left on from their first click.
+addEventListener('click', event => {
+  const pressed = event.target.closest('.sound-tray button')?.dataset.sound;
+  ['music', 'effects'].forEach(kind => {
+    if (kind !== pressed && !Sound.isOn(kind) && remembered(kind) === 'on') setSound(kind, true);
+  });
+}, { once: true });
 
 /* ---------- Opening a section ---------- */
 
