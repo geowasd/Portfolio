@@ -146,15 +146,29 @@ function draw() {
 
 /* ---------- Moving between cards ---------- */
 
+// The card we are on the way to, so quick presses add up instead of repeating
+let heading = null;
+const step = direction => goTo((heading ?? current) + direction);
+
 function goTo(index, instantly = false) {
   if (!instantly) hideHint();
+  const target = clamp(index, 0, LAST);
+  heading = instantly ? null : target;
   track.scrollTo({
-    left: clamp(index, 0, LAST) * cardStep(),
+    left: target * cardStep(),
     behavior: instantly || reducedMotion.matches ? 'instant' : 'smooth',
   });
 }
 
-track.addEventListener('scroll', draw, { passive: true });
+track.addEventListener('scroll', () => {
+  draw();
+  if (getProgress() === heading) heading = null; // arrived
+}, { passive: true });
+
+// Moving by hand cancels the trip
+for (const type of ['pointerdown', 'wheel']) {
+  track.addEventListener(type, () => { heading = null; }, { passive: true });
+}
 
 addEventListener('resize', () => {
   goTo(current, true);
@@ -164,7 +178,8 @@ addEventListener('resize', () => {
 nav.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  goTo(button.dataset.go ? current + Number(button.dataset.go) : Number(button.dataset.i));
+  if (button.dataset.go) step(Number(button.dataset.go));
+  else goTo(Number(button.dataset.i));
 });
 
 // The hint has done its job once someone moves or opens a card.
@@ -201,6 +216,8 @@ function endDrag() {
   const target = current;
   track.classList.remove('drag');
   goTo(target);
+  // Ignore the click that ends this drag, but not the next one
+  setTimeout(() => { wasDragged = false; });
 }
 addEventListener('pointerup', endDrag);
 addEventListener('pointercancel', endDrag);
@@ -223,10 +240,7 @@ const closeSection = () => { location.hash = 'city'; };
 
 track.addEventListener('click', event => {
   const card = event.target.closest('.card');
-  if (!card || wasDragged) {
-    wasDragged = false; // this click was the end of a drag
-    return;
-  }
+  if (!card || wasDragged) return;
   const index = Number(card.dataset.i);
   if (index === current) location.hash = STOPS[index].id;
   else goTo(index);
@@ -336,7 +350,7 @@ addEventListener('keydown', event => {
   const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   if (!direction) return;
   event.preventDefault();
-  goTo(current + direction);
+  step(direction);
 });
 
 draw();
