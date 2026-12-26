@@ -1,4 +1,4 @@
-// Calm music and sound effects. The music and the card flick are files in audio/,
+// Calm music and sound effects. The music and the page turn are files in audio/,
 // and the wind and paper are made in the browser with the Web Audio API.
 // Nothing loads or plays until someone presses a sound button.
 
@@ -63,11 +63,11 @@ const EFFECTS = {
     playAir(studio, studio.effects, { when, length: 1.1, from: 140, to: 520, volume: 1, width: 1.1, pan: direction * 0.7 });
     playAir(studio, studio.effects, { when: when + 0.6, length: 1.5, from: 180, to: 850, volume: 0.95, width: 1.8, pan: direction * 0.3 });
   },
-  // A card flicked open
+  // A card opens like a page turning
   card: ({ context, effects, card }) => {
     if (!card) return; // still loading
     const source = new AudioBufferSourceNode(context, { buffer: card });
-    source.connect(new GainNode(context, { gain: 0.6 })).connect(effects); // level with the wind
+    source.connect(new GainNode(context, { gain: 0.45 })).connect(effects); // level with the wind
     source.start();
   },
   // One sheet of paper sliding over a desk
