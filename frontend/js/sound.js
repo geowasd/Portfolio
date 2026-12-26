@@ -57,11 +57,11 @@ function playAir({ context, noise }, output, { when, length, from, to, volume, w
 }
 
 const EFFECTS = {
-  // Wind crossing the city, following the direction it blows
+  // Two low gusts crossing the city, following the direction they blow
   wind: (studio, direction) => {
     const when = studio.context.currentTime;
-    playAir(studio, studio.effects, { when, length: 1.2, from: 220, to: 1100, volume: 0.6, width: 1.4, pan: direction * 0.8 });
-    playAir(studio, studio.effects, { when: when + 0.08, length: 0.9, from: 700, to: 2600, volume: 0.16, width: 3, pan: direction * 0.8 });
+    playAir(studio, studio.effects, { when, length: 1.1, from: 140, to: 520, volume: 1, width: 1.1, pan: direction * 0.7 });
+    playAir(studio, studio.effects, { when: when + 0.6, length: 1.5, from: 180, to: 850, volume: 0.95, width: 1.8, pan: direction * 0.3 });
   },
   // A card flicked open
   card: ({ context, effects, card }) => {
@@ -70,10 +70,12 @@ const EFFECTS = {
     source.connect(new GainNode(context, { gain: 0.6 })).connect(effects); // level with the wind
     source.start();
   },
-  // Notes shuffled on a desk
-  paper: studio => [0, 1, 2, 3].forEach(i => playAir(studio, studio.effects, {
-    when: studio.context.currentTime + i * 0.07, length: 0.09, from: 1800, to: 4200, volume: 0.3, pan: i % 2 ? 0.3 : -0.3,
-  })),
+  // One sheet of paper sliding over a desk
+  paper: studio => {
+    const when = studio.context.currentTime;
+    playAir(studio, studio.effects, { when, length: 0.34, from: 900, to: 2400, volume: 0.45, width: 0.6, pan: -0.3 });
+    playAir(studio, studio.effects, { when: when + 0.27, length: 0.07, from: 1200, to: 1900, volume: 0.75, width: 0.8 });
+  },
 };
 
 const Sound = (() => {
