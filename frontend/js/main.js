@@ -3,7 +3,7 @@
 // works out the colour, clock, sun and city from it.
 // STOPS comes from content.js, makeCity from city.js, gust and shout from wind.js,
 // Sound from sound.js, play and watchPictures from pictures.js, brawl and swat from fight.js,
-// makeLine from trolley.js.
+// makeLine from trolley.js, crackOpen from crack.js.
 
 const $ = id => document.getElementById(id);
 const track = $('track');
@@ -76,7 +76,6 @@ const towerMinutes = document.querySelectorAll('.tower-minute');
 /* ---------- Draw the time of day ---------- */
 
 let current = -1; // index of the card in the middle
-let landed = -1; // the last card whose drawing played
 
 const cardStep = () => cards[1].offsetLeft - cards[0].offsetLeft;
 
@@ -145,10 +144,6 @@ function draw() {
   });
 
   const nearest = Math.round(progress);
-  if (nearest !== landed && progress === nearest) {
-    landed = nearest;
-    play(cards[landed]);
-  }
   if (nearest !== current) {
     if (current >= 0 && sheet.hidden) Sound.play('wind', Math.sign(nearest - current));
     const blows = current >= 0 && sheet.hidden && !reducedMotion.matches;
@@ -160,10 +155,8 @@ function draw() {
   }
 }
 
-// Pictures play again when a mouse goes over them, or when you tap one in a section
-cards.forEach(card => card.addEventListener('pointerenter', event => {
-  if (event.pointerType === 'mouse') play(card);
-}));
+// The cards hold still. Pictures in a section play again when a mouse goes over
+// them, or when you tap one.
 const replay = event => {
   const picture = event.target.closest(PICTURES);
   if (picture && !event.target.closest('button') && !picture.contains(event.relatedTarget)) play(picture);
@@ -352,16 +345,23 @@ try {
 // The address decides what is open (#projects), so links and the back button work.
 const closeSection = () => { location.hash = 'city'; };
 
+let tapped = null; // the card that was just tapped, and where
+let show = null; // the crack and zoom while it is on screen
+
 track.addEventListener('click', event => {
   const card = event.target.closest('.card');
   if (!card || wasDragged) return;
   const index = Number(card.dataset.i);
-  if (index === current) location.hash = STOPS[index].id;
-  else goTo(index);
+  if (index !== current) return goTo(index);
+  tapped = { card, x: event.clientX, y: event.clientY };
+  location.hash = STOPS[index].id;
 });
 
 function showFromAddress() {
   const index = STOPS.findIndex(stop => `#${stop.id}` === location.hash);
+  const sawPicture = Boolean(show); // it just played full screen
+  show?.remove();
+  show = null;
 
   if (index >= 0) {
     goTo(index, true);
@@ -379,7 +379,7 @@ function showFromAddress() {
     lightStreet(index === LAST ? 1 : (index - 0.4) / 3.2);
     $('end').style.setProperty('--glow', clamp(index - 1, 0, 1));
     slideIn();
-    watchPictures(sheet);
+    watchPictures(sheet, sawPicture);
     $('home').inert = true;
     $('st').focus({ preventScroll: true });
   } else if (!sheet.hidden) {
@@ -511,7 +511,7 @@ function slideIn() {
 
 // Three slanted bands sweep across, and the screen changes behind them. Two white
 // slashes shoot over the bands and snap shut once the new screen is there.
-function cutTo(change) {
+function cutTo(change, word) {
   if (reducedMotion.matches) return change();
   $('cut').querySelectorAll('i').forEach((band, i) => band.animate([
     { transform: 'translateX(-130%) skewX(-16deg)' },
@@ -525,19 +525,30 @@ function cutTo(change) {
     { transform: 'scaleX(1)', transformOrigin: '50% 50%', offset: 0.5, easing: 'cubic-bezier(.7, 0, .9, .5)' },
     { transform: 'scaleX(1) scaleY(0)', transformOrigin: '50% 50%' },
   ], { duration: 560, delay: 190 + i * 70 }));
-  shout(location.hash === '#city' || !location.hash ? 'Swish!' : 'Fwip!');
+  if (word) shout(word);
   setTimeout(change, 345);
 }
 
 $('back').addEventListener('click', closeSection);
 addEventListener('hashchange', () => {
-  Sound.play('card');
-  cutTo(showFromAddress);
+  const tap = tapped;
+  tapped = null;
+  // Leaving in the middle of the crack goes straight to the new address
+  show?.remove();
+  show = null;
+  if (!tap || reducedMotion.matches) {
+    Sound.play('card');
+    return cutTo(showFromAddress, STOPS.some(stop => `#${stop.id}` === location.hash) ? 'Fwip!' : 'Swish!');
+  }
+  const mine = show = crackOpen(tap.card, tap.x, tap.y, STOPS[tap.card.dataset.i]);
+  setTimeout(() => { if (show === mine) Sound.play('card'); }, HIT); // the page turns as it bursts
+  show.done.then(() => { if (show === mine) cutTo(showFromAddress); });
 });
 
 addEventListener('keydown', event => {
+  if (show && ['Enter', ' '].includes(event.key)) { event.preventDefault(); show.skip(); }
   if (event.key === 'Escape' && STOPS.some(stop => `#${stop.id}` === location.hash)) closeSection();
-  if (!sheet.hidden) return;
+  if (!sheet.hidden || show) return;
   const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   if (!direction) return;
   event.preventDefault();

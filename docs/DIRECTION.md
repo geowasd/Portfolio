@@ -28,11 +28,12 @@ Ink is `#0a0608`, paper is white, and lamp light is `#ffe27a`. Lamp light is onl
 - Dots, burst lines and outlined stars fill the back. Far buildings fade towards the sky, and near ones are ink.
 
 ## Motion and sound
-- Swiping blows wind with one big sound word. Opening a card says Fwip. The Notes API desk may shout too, because a fight needs a Bonk.
-- Every picture plays one short animation when you reach it, then holds still on the exact drawing. Nothing loops.
+- Swiping blows wind with one big sound word. Tapping a card says Krak. The Notes API desk may shout too, because a fight needs a Bonk.
+- Cards hold still until you tap one. Then it cracks at your finger, shatters, and its picture fills the screen and plays while its name drops in. A second tap skips it. Links and the back button go straight there.
+- Pictures inside a section play one short animation when you reach them, then hold still on the exact drawing. Nothing loops.
 - The city is alive without being touched: a Lowell trolley crosses about every 15 seconds, also in the street under a section. Its lights come on in the evening, and it ruffles the character as it passes.
 - The card you are on has a torn white strip wiped onto its name. Only one card has it.
-- Opening a section: three bands sweep, then two white slashes shoot across and snap shut.
+- Changing screens: three bands sweep, then two white slashes shoot across and snap shut.
 - A movement is one curve from start to finish. It winds up, overshoots a little and settles, and parts go one after another, never all at once.
 - Hide a change behind an effect: the notes are sorted while the fight cloud covers them.
 - With reduced motion, things change without moving.

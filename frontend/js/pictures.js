@@ -130,12 +130,15 @@ function play(picture, delay = 0) {
 const PICTURES = '.portrait, .picture, .threads li';
 let watcher = null;
 
-function watchPictures(sheet) {
+// The card's own picture stays still when it has just played on the way in
+function watchPictures(sheet, sawPicture) {
   watcher?.disconnect();
   let delay = 500; // the first ones wait for the section to finish sliding in
   watcher = new IntersectionObserver(entries => {
     entries.filter(entry => entry.isIntersecting).forEach((entry, i) => play(entry.target, delay + i * 160));
     delay = 0;
   }, { root: sheet, threshold: 0.55 });
-  sheet.querySelectorAll(PICTURES).forEach(picture => watcher.observe(picture));
+  sheet.querySelectorAll(PICTURES).forEach(picture => {
+    if (!sawPicture || !picture.matches('.portrait')) watcher.observe(picture);
+  });
 }
